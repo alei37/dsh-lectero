@@ -657,6 +657,30 @@ function LibraryRow(props) {
 // 阅读 tab 可能把清单卸载重挂；记住刚点开的论文，回来仍能高亮那一行。
 let kbrLastOpenedPaper = '';
 
+// 「答案层」= type: synthesis 的 AI 综述卡。它们是 review.js 里登记的
+// synthesis 答案卡，不是原始文献；清单默认收起，避免混在论文里抢注意力。
+const LIB_HIDE_ANSWERS_KEY = 'dsh-lectero:library:hideAnswers';
+
+function isAnswerPaper(paper) {
+  return String(paper?.type || '') === 'synthesis';
+}
+
+function readHideAnswers() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return true;
+    const raw = window.localStorage.getItem(LIB_HIDE_ANSWERS_KEY);
+    return raw === null ? true : raw === '1';
+  } catch { return true; }
+}
+
+function writeHideAnswers(value) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(LIB_HIDE_ANSWERS_KEY, value ? '1' : '0');
+    }
+  } catch { /* ignore */ }
+}
+
 const LIB_SMART_VIEWS = [
   { key: 'all', labelKey: 'navAll', icon: 'layers' },
   { key: 'reading', labelKey: 'navReading', icon: 'scroll' },
@@ -1080,6 +1104,8 @@ function LibraryPanel(props) {
     scanZotero, startZoteroImport, zoteroStatus,
   } = props;
   const [papers, setPapers] = kbrUseState(null);
+  // 默认隐藏 AI 答案层；开关持久化，点一下就能在清单里放出来。
+  const [hideAnswers, setHideAnswers] = kbrUseState(readHideAnswers);
   const [query, setQuery] = kbrUseState('');
   const [salt, setSalt] = kbrUseState(0);
   const [limit, setLimit] = kbrUseState(PAGE_ROWS);
@@ -1206,6 +1232,10 @@ function LibraryPanel(props) {
 
 
   const all = papers || [];
+  const base = kbrUseMemo(
+    () => (hideAnswers ? all.filter((paper) => !isAnswerPaper(paper)) : all),
+    [all, hideAnswers],
+  );
 
   // 文件夹树默认全部收起：19 个目录全摊开会把标签云挤出视野。
   // 点节点可以按目录过滤（含子目录），点左侧小箭头才逐层展开；
@@ -1214,7 +1244,7 @@ function LibraryPanel(props) {
   kbrUseEffect(() => {
     if (folderDefaultsApplied.current || all.length === 0) return;
     folderDefaultsApplied.current = true;
-    const tree = buildFolderTree(all);
+    const tree = buildFolderTree(base);
     const closed = new Set();
     const walk = (node, depth) => {
       for (const child of node.children.values()) {
@@ -1224,10 +1254,10 @@ function LibraryPanel(props) {
     };
     walk(tree, 0);
     setClosedFolders(closed);
-  }, [all.length]);
+  }, [base.length]);
 
   const starredIds = kbrUseMemo(() => new Set(shelf.map((item) => item.paperId)), [shelf]);
-  const paperIds = kbrUseMemo(() => new Set(all.map((paper) => paper.id)), [all]);
+  const paperIds = kbrUseMemo(() => new Set(base.map((paper) => paper.id)), [base]);
   const collectionsByPaper = kbrUseMemo(() => mapPaperCollections(items), [items]);
   const collectionById = kbrUseMemo(() => new Map(collections.map((item) => [item.id, item])), [collections]);
 
@@ -1238,16 +1268,16 @@ function LibraryPanel(props) {
 
   // 智能视图计数：全部 / 在读 / 未读 / 核心 / 未分类。
   const smartCounts = kbrUseMemo(() => ({
-    all: all.length,
-    reading: all.filter((paper) => Number(paper.progressPage) >= 2 && !paper.read).length,
-    unread: all.filter((paper) => !paper.read).length,
-    starred: all.filter((paper) => starredIds.has(paper.id)).length,
-    uncategorized: all.filter((paper) => (collectionsByPaper.get(paper.id) || []).length === 0).length,
-  }), [all, starredIds, collectionsByPaper]);
+    all: base.length,
+    reading: base.filter((paper) => Number(paper.progressPage) >= 2 && !paper.read).length,
+    unread: base.filter((paper) => !paper.read).length,
+    starred: base.filter((paper) => starredIds.has(paper.id)).length,
+    uncategorized: base.filter((paper) => (collectionsByPaper.get(paper.id) || []).length === 0).length,
+  }), [base, starredIds, collectionsByPaper]);
 
   const tagCloud = kbrUseMemo(() => {
     const counts = new Map();
-    for (const paper of all) {
+    for (const paper of base) {
       const tags = Array.isArray(paper.tags) ? paper.tags : [];
       for (const tag of tags) {
         const key = String(tag || '').trim();
@@ -1259,11 +1289,11 @@ function LibraryPanel(props) {
       .map(([tag, count]) => ({ tag, count }))
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh'))
       .slice(0, 16);
-  }, [all]);
+  }, [base]);
 
   const needle = query.trim().toLowerCase();
   const filtered = kbrUseMemo(() => {
-    let rows = all;
+    let rows = base;
     if (nav.kind === 'folder') {
       rows = rows.filter((paper) => {
         const dir = paperNoteDir(paper);
@@ -1297,7 +1327,7 @@ function LibraryPanel(props) {
       });
     }
     return rows;
-  }, [all, nav, tagFilter, needle, starredIds, collectionsByPaper]);
+  }, [base, nav, tagFilter, needle, starredIds, collectionsByPaper]);
 
   const sorted = kbrUseMemo(() => filtered.slice().sort(comparePapers(sortBy)), [filtered, sortBy]);
   const groups = kbrUseMemo(() => groupRows(sorted, groupBy, sortBy), [sorted, groupBy, sortBy]);
@@ -1312,7 +1342,7 @@ function LibraryPanel(props) {
     return groups.map((group) => ({ ...group, rows: group.rows.filter((paper) => visibleSet.has(paper.id)) }))
       .filter((group) => group.rows.length > 0);
   })();
-  const pick = kbrUseMemo(() => todayPick(all, salt), [all, salt]);
+  const pick = kbrUseMemo(() => todayPick(base, salt), [base, salt]);
 
   const toggleRead = (paper) => {
     const next = !paper.read;
@@ -1346,6 +1376,14 @@ function LibraryPanel(props) {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
+      return next;
+    });
+  };
+
+  const toggleAnswers = () => {
+    setHideAnswers((value) => {
+      const next = !value;
+      writeHideAnswers(next);
       return next;
     });
   };
@@ -1536,6 +1574,9 @@ function LibraryPanel(props) {
     if (nav.kind === 'folder') return h(KbrEmpty, { icon: 'folder', title: t('navNoFolderMatch'), hint: t('groupNoneDir') });
     if (tagFilter.length) return h(KbrEmpty, { icon: 'tag', title: t('noPapers'), hint: t('noMatchHint') });
     if (nav.key === 'uncategorized') return h(KbrEmpty, { icon: 'folder', title: t('navUncategorized'), hint: t('uncategorizedHint') });
+    if (hideAnswers && base.length === 0 && all.some((paper) => isAnswerPaper(paper))) {
+      return h(KbrEmpty, { icon: 'layers', title: t('answersHiddenTitle'), hint: t('answersHiddenHint') });
+    }
     return h(KbrEmpty, { icon: 'book', title: t('emptyTitle'), hint: t('emptyHint') });
   })();
 
@@ -1587,7 +1628,7 @@ function LibraryPanel(props) {
         }, h(CollectionTree, collectionTreeProps)),
         h(NavSection, { title: t('navFolders'), className: 'kbr-nav-sec-folders' },
           h(FolderTree, {
-            t, papers: all,
+            t, papers: base,
             selectedPath: nav.kind === 'folder' ? nav.path : '',
             closedFolders,
             onToggleFolder: (path) => toggleSetValue(setClosedFolders, path),
@@ -1605,6 +1646,15 @@ function LibraryPanel(props) {
         h(KbrButton, { size: 'sm', icon: 'refresh', onClick: refresh }, t('retry')))
       : null,
     h('div', { className: 'kbr-listbar' },
+      h('button', {
+        type: 'button',
+        className: 'kbr-groupbtn' + (hideAnswers ? ' on' : ''),
+        title: hideAnswers ? t('answersShowHint') : t('answersHideHint'),
+        'aria-pressed': hideAnswers,
+        onClick: toggleAnswers,
+      },
+        h(Icon, { name: hideAnswers ? 'eyeOff' : 'eye', size: 11 }),
+        h('span', null, t('answersLayer'))),
       h('select', {
         className: 'kbr-sortsel',
         value: sortBy,
@@ -1638,7 +1688,9 @@ function LibraryPanel(props) {
               ? h(KbrButton, {
                 size: 'sm', icon: 'download', onClick: () => setZoteroOpen(true),
               }, t('zoteroImport'))
-              : null)
+              : (hideAnswers && base.length === 0
+                ? h(KbrButton, { size: 'sm', icon: 'eye', onClick: toggleAnswers }, t('answersShow'))
+                : null))
           : visibleGroups.map((group) => h('div', { key: group.key, className: 'kbr-group-wrap' },
             group.label
               ? h('div', { className: 'kbr-group' },

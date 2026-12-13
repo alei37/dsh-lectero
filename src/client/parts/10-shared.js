@@ -137,6 +137,9 @@ const MESSAGES = {
     uncategorizedHint: '还没归入任何集合的文献', folderRootHint: '按笔记所在目录自动生成',
     absTitle: '摘要与题录', noPdfHint: '本篇只有题录与摘要，没有 PDF 原文页；可以问 AI，或直接读左侧笔记。',
     noMatchHint: '换个关键词，或点「清除搜索」回到全部。',
+    answersLayer: '答案层', answersShow: '显示答案层',
+    answersShowHint: '显示 AI 答案层（synthesis 综述卡）', answersHideHint: '隐藏 AI 答案层（synthesis 综述卡）',
+    answersHiddenTitle: '答案层已隐藏', answersHiddenHint: '清单默认收起 AI 整理的 synthesis 综述卡；点「答案层」可重新显示。',
 
     // ——— 综述工作面 ———
     rvSearch: '检索', rvMatrix: '矩阵', rvNotes: '摘录与笔记',
@@ -289,6 +292,9 @@ const MESSAGES = {
     uncategorizedHint: 'Papers not filed into any collection', folderRootHint: 'Built automatically from each note path',
     absTitle: 'Abstract & metadata', noPdfHint: 'Only metadata and abstract are available for this paper — no PDF pages. Ask AI or read the note instead.',
     noMatchHint: 'Try another keyword, or clear the search to see everything.',
+    answersLayer: 'Answers', answersShow: 'Show answers',
+    answersShowHint: 'Show AI answer layer (synthesis cards)', answersHideHint: 'Hide AI answer layer (synthesis cards)',
+    answersHiddenTitle: 'Answer layer hidden', answersHiddenHint: 'AI synthesis cards are hidden from the library. Click "Answers" to show them.',
 
     rvSearch: 'Search', rvMatrix: 'Matrix', rvNotes: 'Highlights & notes',
     rvSearchPlaceholder: 'Full-text search, e.g. cycle skipping',
@@ -1418,6 +1424,7 @@ const CSS_CHUNKS = [`
   font: inherit; font-size: var(--kbr-fs-base); cursor: pointer; white-space: nowrap;
 }
 .kbr-groupbtn:hover { background: var(--kbr-hover); color: var(--kbr-fg); }
+.kbr-groupbtn.on { color: var(--kbr-accent); background: var(--kbr-accent-weak); border-color: transparent; }
 .kbr-tagclear {
   flex: 0 0 auto; height: 25px; max-width: 96px; padding: 0 6px;
   border: 1px dashed color-mix(in srgb, var(--kbr-accent) 42%, var(--kbr-line));
@@ -2118,6 +2125,7 @@ const ICON_PATHS = {
   toc: 'M4.4 6.2h3v2.2h-3z|M4.4 11h3v2.2h-3z|M4.4 15.8h3v2.2h-3z|M10 7.2h9.4|M10 12h9.4|M10 16.8h9.4',
   grid: 'M4.5 4.5h5.4v5.4H4.5z|M14.1 4.5h5.4v5.4h-5.4z|M4.5 14.1h5.4v5.4H4.5z|M14.1 14.1h5.4v5.4h-5.4z',
   eye: 'M2.8 12S6.4 5.6 12 5.6 21.2 12 21.2 12 17.6 18.4 12 18.4 2.8 12 2.8 12z|M12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z',
+  eyeOff: 'M2.8 12S6.4 5.6 12 5.6c1.5 0 2.9.4 4.1 1.1|M21.2 12S17.6 18.4 12 18.4c-1.5 0-2.9-.4-4.1-1.1|M4 4l16 16|M9.3 9.3a2.7 2.7 0 0 0 5.4 5.4',
   link: 'M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.6-2.6a3.8 3.8 0 0 0-5.4-5.4l-1.2 1.2|M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.6 2.6a3.8 3.8 0 0 0 5.4 5.4l1.2-1.2',
   download: 'M12 3.8v10.4|M7.6 10.4l4.4 4.4 4.4-4.4|M4.6 19.4h14.8',
   fitPage: 'M5 4.5h14v15H5z|M5 9h14|M9 4.5v4.5|M15 4.5v4.5',

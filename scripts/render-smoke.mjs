@@ -382,6 +382,12 @@ const PAPERS = [
     type: 'article', journal: '地震学报', tags: [], hasPdf: true, figureCount: 3, read: false, textPages: 9,
     notePath: 'topic/notes/p-mid.md',
   },
+  {
+    // 答案层 = synthesis 综述卡：默认不混进文献清单，开关后才出现。
+    id: 'p-synth', title: 'AI 综述答案卡', authors: [], year: 2026, type: 'synthesis',
+    tags: ['synthesis'], hasPdf: false, figureCount: 0, read: false, summary: '横向比对后的答案层',
+    notePath: '_synthesis/notes/p-synth.md',
+  },
 ];
 
 const WORDS = [
@@ -532,6 +538,18 @@ assert.ok(html.includes('2023'), 'year 2023 group missing');
 assert.ok(html.includes('kbr-badge-pdf'), 'pdf badge missing');
 assert.ok(html.includes('季风区地下水补给'), 'paper title missing');
 
+// 答案层：默认隐藏，点「答案层」开关才进清单。
+assert.ok(!html.includes('AI 综述答案卡'), 'synthesis answer layer should be hidden by default');
+const answersToggle = () => findByClass('kbr-groupbtn')
+  .find((node) => String(node.props.title || '').includes('答案层'));
+assert.ok(answersToggle(), 'answers-layer toggle missing');
+answersToggle().props.onClick();
+html = await update();
+assert.ok(html.includes('AI 综述答案卡'), 'answers-layer toggle should reveal synthesis cards');
+answersToggle().props.onClick();
+html = await update();
+assert.ok(!html.includes('AI 综述答案卡'), 'answers-layer toggle should hide synthesis cards again');
+
 // 阅读进度：清单里要直接显示「读到 5 / 12」，并且点行能带着页码打开。
 assert.ok(html.includes('kbr-badge-read'), 'reading progress badge missing');
 assert.ok(html.includes('读到 5 / 12'), 'progress text should show page 5 of 12');
@@ -613,17 +631,20 @@ assert.ok(html.includes('季风区地下水补给'), 'recent sort should render 
 sortSelect.props.onChange({ target: { value: 'yearDesc' } });
 await update();
 
-// 分组开关：年 → 目录 → 无 → 年。
-assert.ok(findByClass('kbr-groupbtn')[0], 'group toggle missing');
-findByClass('kbr-groupbtn')[0].props.onClick();
+// 分组开关：年 → 目录 → 无 → 年。清单里还有「答案层」按钮也用 kbr-groupbtn 样式，
+// 按 title 里的「分组」前缀挑出真正那个。
+const groupToggle = () => findByClass('kbr-groupbtn')
+  .find((node) => String(node.props.title || '').includes('分组'));
+assert.ok(groupToggle(), 'group toggle missing');
+groupToggle().props.onClick();
 html = await update();
 assert.ok(html.includes('按目录'), 'group mode should switch to directories');
 assert.ok(html.includes('topic/notes'), 'directory groups missing');
-findByClass('kbr-groupbtn')[0].props.onClick();
+groupToggle().props.onClick();
 html = await update();
 assert.ok(html.includes('不分组'), 'group mode should switch to none');
 assert.equal(findByClass('kbr-group').length, 0, 'un-grouped list should not render group headers');
-findByClass('kbr-groupbtn')[0].props.onClick();
+groupToggle().props.onClick();
 html = await update();
 assert.ok(html.includes('按年份'), 'group mode should cycle back to years');
 
