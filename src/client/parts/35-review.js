@@ -307,6 +307,7 @@ function ReviewPanel(props) {
 // 拆成两个 tab 只会让人先花时间想「该点哪个」。
 const WS_VIEWS = [
   { key: 'library', labelKey: 'library' },
+  { key: 'acquire', labelKey: 'acqTab' },
   { key: 'search', labelKey: 'rvSearch' },
   { key: 'matrix', labelKey: 'rvMatrix' },
   { key: 'notes', labelKey: 'rvNotes' },
@@ -348,7 +349,10 @@ function WorkspacePanel(props) {
       }, t(item.labelKey)))),
     h('div', { className: 'kbr-ws-body' },
       pane('library', h(LibraryPanel, props)),
-      WS_VIEWS.filter((item) => item.key !== 'library').map((item) => (
+      pane('acquire', mounted.acquire || view === 'acquire'
+        ? h(AcquirePanel, { ...props, face: props.face || props })
+        : null),
+      WS_VIEWS.filter((item) => item.key !== 'library' && item.key !== 'acquire').map((item) => (
         mounted[item.key] || view === item.key
           ? pane(item.key, h(ReviewPanel, {
             ...props,

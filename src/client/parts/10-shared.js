@@ -143,6 +143,19 @@ const MESSAGES = {
 
     // ——— 综述工作面 ———
     rvSearch: '检索', rvMatrix: '矩阵', rvNotes: '摘录与笔记',
+    acqTab: '采集', acqTabSearch: '检索', acqTabQueue: '待取件', acqTabImport: '入库',
+    acqQueryPlaceholder: '检索式，如 shear wave splitting Yunnan', acqSearchGo: '检索', acqSearching: '检索中（约 10 秒）…',
+    acqQueryEmpty: '先写个检索式', acqSearchEmptyTitle: '还没检索', acqSearchEmptyHint: '检索式 + 源，回车出结果；结果行右侧可加进待取件。',
+    acqQueue: '加入待取件', acqQueueCount: '队列', acqQueueEmpty: '队列是空的', acqQueueEmptyTitle: '待取件为空',
+    acqQueueEmptyHint: '先在「检索」里挑几篇，或者用取件前的候选池。',
+    acqFetchStart: '开始取件', acqFetching: '取件中…', acqFetchRunning: '取件进行中', acqFetchDone: '取件结束',
+    acqFetchLog: '取件日志', acqExternalPool: '库外候选池（只读）',
+    acqVerifierOk: '验真通过', acqVerifierSuspect: '待核', acqVerifierFake: '假件', acqVerifierMissing: '未取到', acqVerifierPending: '待验',
+    acqDoiPlaceholder: 'DOI，如 10.1029/2020JB020000', acqTitlePlaceholder: '题名', acqYearPlaceholder: '年份',
+    acqNeedDoiOrTitle: 'DOI 和题名至少填一个', acqDupCheck: '判重', acqDraft: '生成入库骨架',
+    acqDupResult: '判重', acqDupSame: '库内已有，别重复入库', acqDupSibling: '疑似姊妹研究，需人工核',
+    acqDupManual: '需人工确认', acqDupDifferent: '库内没有',
+    acqCopy: '复制', acqCopied: '已复制', acqDraftUnknown: '这些字段没自动填，需要你补',
     rvSearchPlaceholder: '搜全库正文，如 cycle skipping / 莫霍校正',
     rvSearchGo: '检索', rvIndexing: '首次检索要建全库索引（约 2 秒）…',
     rvSearchHintTitle: '找到那句话在哪一页', rvSearchHint: '按回车从全库逐页正文里找，回车后点结果直接跳到那一页。',
@@ -297,6 +310,19 @@ const MESSAGES = {
     answersHiddenTitle: 'Answer layer hidden', answersHiddenHint: 'AI synthesis cards are hidden from the library. Click "Answers" to show them.',
 
     rvSearch: 'Search', rvMatrix: 'Matrix', rvNotes: 'Highlights & notes',
+    acqTab: 'Acquire', acqTabSearch: 'Search', acqTabQueue: 'Queue', acqTabImport: 'File',
+    acqQueryPlaceholder: 'Query, e.g. shear wave splitting Yunnan', acqSearchGo: 'Search', acqSearching: 'Searching…',
+    acqQueryEmpty: 'Enter a query first', acqSearchEmptyTitle: 'Nothing searched yet', acqSearchEmptyHint: 'Type a query, pick sources, press Enter; add rows to the queue.',
+    acqQueue: 'Queue', acqQueueCount: 'Queue', acqQueueEmpty: 'The queue is empty', acqQueueEmptyTitle: 'No queued items',
+    acqQueueEmptyHint: 'Pick papers under Search, or use the library-side candidate pool.',
+    acqFetchStart: 'Fetch PDFs', acqFetching: 'Fetching…', acqFetchRunning: 'Fetch running', acqFetchDone: 'Fetch finished',
+    acqFetchLog: 'Fetch log', acqExternalPool: 'Library-side pool (read-only)',
+    acqVerifierOk: 'verified', acqVerifierSuspect: 'check', acqVerifierFake: 'fake', acqVerifierMissing: 'missing', acqVerifierPending: 'pending',
+    acqDoiPlaceholder: 'DOI, e.g. 10.1029/2020JB020000', acqTitlePlaceholder: 'Title', acqYearPlaceholder: 'Year',
+    acqNeedDoiOrTitle: 'Give a DOI or a title', acqDupCheck: 'Check duplicate', acqDraft: 'Draft note',
+    acqDupResult: 'Duplicate', acqDupSame: 'already in the library — do not re-file', acqDupSibling: 'likely a sibling paper — verify',
+    acqDupManual: 'needs a human check', acqDupDifferent: 'not in the library',
+    acqCopy: 'Copy', acqCopied: 'Copied', acqDraftUnknown: 'Left blank on purpose',
     rvSearchPlaceholder: 'Full-text search, e.g. cycle skipping',
     rvSearchGo: 'Search', rvIndexing: 'Building the full-text index (about 2 s)…',
     rvSearchHintTitle: 'Find which page says it', rvSearchHint: 'Press Enter to search every page of every paper; click a hit to jump there.',
@@ -2073,6 +2099,62 @@ const CSS_CHUNKS = [`
 .kbr-wiz-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--kbr-line-soft); }
 .kbr-emptywrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px; }
 .kbr-lib-top > .kbr-btn { margin-left: auto; flex-shrink: 0; }
+
+/* —— 采集视图（检索 / 待取件 / 入库）——
+   与综述工作面共用 .kbr-rv-tabs，只补采集自己的三块。窄侧栏下所有行都是单行 + 省略号。 */
+.kbr-acq { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.kbr-acq-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px 16px; }
+.kbr-acq-pane { display: flex; flex-direction: column; gap: 8px; }
+.kbr-acq-searchrow { display: flex; gap: 6px; align-items: center; }
+.kbr-acq-searchrow .kbr-input { flex: 1 1 auto; min-width: 0; }
+.kbr-acq-sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.kbr-acq-chip {
+  border: 1px solid var(--dsh-border, rgba(127, 127, 127, .32)); background: transparent;
+  color: inherit; border-radius: 999px; padding: 2px 9px; font-size: 11px; cursor: pointer;
+}
+.kbr-acq-chip.on { background: var(--dsh-accent-soft, rgba(80, 130, 255, .16)); border-color: var(--dsh-accent, #5082ff); }
+.kbr-acq-chip.off { opacity: .45; cursor: not-allowed; }
+.kbr-acq-list { display: flex; flex-direction: column; gap: 2px; }
+.kbr-acq-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: 6px;
+  border-bottom: 1px solid var(--dsh-border-weak, rgba(127, 127, 127, .16));
+}
+.kbr-acq-row:hover { background: var(--dsh-hover, rgba(127, 127, 127, .1)); }
+.kbr-acq-main { flex: 1 1 auto; min-width: 0; }
+.kbr-acq-title {
+  font-size: 12px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.kbr-acq-meta { font-size: 11px; opacity: .62; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kbr-acq-headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kbr-acq-count { font-size: 11px; opacity: .7; }
+.kbr-acq-note { font-size: 11px; line-height: 1.5; opacity: .85; }
+.kbr-acq-note.ok { color: var(--dsh-success, #2e9e5b); opacity: 1; }
+.kbr-acq-note.warn { color: var(--dsh-warning, #b98200); opacity: 1; }
+.kbr-acq-note.bad { color: var(--dsh-danger, #d0453b); opacity: 1; }
+.kbr-acq-evidence { opacity: .6; }
+.kbr-acq-badge {
+  flex-shrink: 0; font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: 4px;
+  border: 1px solid currentColor;
+}
+.kbr-acq-badge.ok { color: var(--dsh-success, #2e9e5b); }
+.kbr-acq-badge.warn { color: var(--dsh-warning, #b98200); }
+.kbr-acq-badge.bad { color: var(--dsh-danger, #d0453b); }
+.kbr-acq-badge.idle { opacity: .55; }
+.kbr-acq-log summary { font-size: 11px; cursor: pointer; opacity: .7; }
+.kbr-acq-log pre {
+  margin: 4px 0 0; font-size: 10px; line-height: 1.45; max-height: 140px; overflow: auto;
+  white-space: pre-wrap; word-break: break-all; opacity: .75;
+}
+.kbr-acq-actions { display: flex; gap: 6px; }
+.kbr-acq-draft { display: flex; flex-direction: column; gap: 6px; }
+.kbr-acq-draft-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kbr-acq-draft-head code { font-size: 11px; word-break: break-all; }
+.kbr-acq-draft-body {
+  margin: 0; font-size: 11px; line-height: 1.5; max-height: 320px; overflow: auto;
+  white-space: pre-wrap; word-break: break-word; padding: 8px;
+  background: var(--dsh-surface-2, rgba(127, 127, 127, .08)); border-radius: 6px;
+}
 @media (max-width: 520px) {
   .kbr-wiz-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kbr-wiz-card { width: calc(100vw - 16px); }

@@ -18,7 +18,8 @@
 
 ## 1. 路径与配置
 
-- 配置：`{ libPath?: string, kbPath?: string, dataDir?: string }`（`kbPath` 是旧名，仍兼容）。
+- 配置：`{ libPath?: string, kbPath?: string, dataDir?: string, acquire?: {} }`（`kbPath` 是旧名，仍兼容）。
+  - `acquire`（可选，全部有缺省值）：`{poolDir?, downloadDir?, scansciBin?, scansciEnv?, sources?:{cnki?:{command,enabled}}}`。`poolDir` 默认 `~/dsh/knowledge_base/_inbox`（也可用 `LECTERO_POOL_DIR`），`downloadDir` 默认同上（`LECTERO_DOWNLOAD_DIR`），`scansciBin` 默认 `scansci-pdf`（`LECTERO_SCANSCI_BIN`）。探不到目录/程序时**只降级不报错**。
   - 文献库路径默认：环境变量 `LECTERO_LIB_PATH` → 旧变量 `KB_READER_KB` → `config.libPath` → `config.kbPath` → `~/dsh/knowledge_base`（存在时）→ `<homedir>/dsh/knowledge_base`。
   - `dataDir` 默认：`${DSH_HOME:-~/.dsh}/lectero`。若该目录不存在、而旧版 `${DSH_HOME:-~/.dsh}/kb-reader` 存在，则继续复用旧目录并打一条 info 日志（不自动搬移）。
 - 库只读：`kbPath/index.md`（仅统计，不解析）、`kbPath/**/notes/*.md`（递归找笔记）、`kbPath/_raw/text/<id>.txt`、`kbPath/_raw/figures/<id>/pNN.png`、笔记 frontmatter `source:` 指向的 PDF。
@@ -58,6 +59,15 @@
 | POST | `/import/zotero/scan` | body `{zoteroDir?}` → 干跑预览：`{zoteroDir,found,stats:{papers,items,withPdf,collections,annotations,notes,trash},collections:[{key,name,parentKey,itemCount}],collectionTree:[{key,name,itemCount,children}]}`。目录探测顺序：请求体 → `LECTERO_ZOTERO_DIR` → `~/Zotero`；找不到 `zotero.sqlite` 返回 200 且 `found:false`（前端可改路径重扫）。只读：先把 sqlite（含 -wal/-shm）快照到临时目录，`node:sqlite` 以 `readOnly:true` 打开，读完删除 |
 | POST | `/import/zotero/start` | body `{zoteroDir?,options?}`，`options={collectionKeys?,pdfMode?:'copy'\|'symlink',importCollections?,importAnnotations?,extractText?}` → `{jobId,status:'running'}`。内存任务表同一时间只允许一个任务，占用时 409 `import_running`（带 `details.jobId`）。迁移只写 `<kbPath>/zotero/notes/<id>.md`、`<kbPath>/zotero/raw/<id>.pdf`、`_raw/text/<id>.txt`（`extractText` 且系统有 `pdftotext` 时）和插件 state；笔记 frontmatter 带 `zoteroKey` 作为幂等键，重复迁移不重写笔记，只补集合归属与新增高亮。集合 id 固定 `zot-<collectionKey>`，保留 parentId 树与多对多归属 |
 | GET | `/import/zotero/status?jobId=` | `{jobId,status:'running'\|'done'\|'error',total,processed,imported,skipped,failed,errors,summary,startedAt,endedAt,error?}`。`summary` 含 `pdfs/pdfMissing/collections/collectionAssignments/annotations/annotationsSkipped/textExtracted/textFailed/errors`；完成后 Host 自动 `invalidatePapers()` 并让 `searchIndex` 失效，下一次 `/papers` / `/papers-search` 立刻看到新文献。`jobId` 省略时返回当前任务或最近一个任务 |
+| GET | `/acquire/meta` | 采集相关的环境自检：`{pool:{path,exists,writable,candidates},download:{path,exists,writable},scansci:{bin,available,hint},sources:[{id,label,available,note}]}`。永远 200，用于把不可用的源/按钮灰掉 |
+| POST | `/acquire/search` | body `{query,sources?[],limit?,yearFrom?,yearTo?}` → `{query,results:[{doi,title,authors[],year,journal,url,source}],errors:[{source,error}]}`。源：`scansci`（默认，进程外调 `scansci-pdf` 的 Python 检索，含 OpenAlex/Crossref/S2/NCPSSD）、`crossref`、`openalex`；`cnki` 需另装 `cnki-mcp`。**单源失败只丢该源**，不进 `results` |
+| GET | `/acquire/pool` | `{file,queue:[{doi,title,authors,year,journal,source,url}],total,externalTotal,columns,available}`。队列读的是**插件自己的** `acquire-queue-YYYYMMDD.csv`；`externalTotal` 是库外 `all_candidates.csv` 的行数（只读统计，永不写） |
+| POST | `/acquire/pool` | body `{items:[…]}` → `{written,file}`。**只追加**到当天的 `acquire-queue-*.csv`，表头与 `all_candidates.csv` 同款；绝不修改库外候选池 |
+| POST | `/acquire/fetch` | body `{items:[{doi?,title?}]}` → `{jobId}`；同一时刻只允许一个取件任务（409 由错误码表达）。走 `scansci-pdf batch`，结束后**必然**逐篇验真 |
+| GET | `/acquire/fetch/status?jobId=` | `{jobId,status:'running'\|'done'\|'failed',total,processed,ok,suspect,fake,results:[{doi,title,path,verdict,reasons,bytes,pages}],log,startedAt,endedAt,error}`；`verdict ∈ ok/suspect/fake/missing/pending`。**以验真为准**：scansci 的 exit code 与 summary 计数都不作数 |
+| POST | `/acquire/verify` | body `{items:[{path,doi?,title?}]}` → `{results:[verification]}`。判据：首 1KB `%PDF-`、尾部 `%%EOF`、`pdfinfo`/`mutool` 页数、首页 DOI/题名；命中失败只降级 `suspect`（扫描件本来就没有文本层），**没有魔术字节直接 `fake`** |
+| POST | `/acquire/dup-check` | body `{doi?,title?,year?}` 或 `{candidates:[…]}` → `{results:[{verdict:'same'\|'sibling'\|'different'\|'manual',basis,matches[],evidence}]}`。三支判据（DOI / 整串题名 / 去空白题名）+ 姊妹研究提示，算法移植自库维护侧的 `gen_queue.py`；**作者数从不参与判定** |
+| POST | `/acquire/draft` | body `{candidate:{title,doi?,authors?[],year?,journal?}}` → `{id,markdown,unknown[],generatedAt,duplicate}`。生成的骨架**只填能确定的字段**，正文每个要核的位置是 `_（待核）_`，`reliability: derived`；id 撞库自动加 `-2` 后缀 |
 | GET | `/papers/:id/outline` | `{total,outline:[{level,title,page}]}`：从 `_raw/text` 逐页纯文本抽小节标题（编号层级 / 中文章节号 / 被拆开的全大写），上限 120 条；抽不出来返回空数组而不是报错 |
 | POST | `/translate` | body `{text,to?:'zh-CN'}` → `{translation}`；用宿主 `llm.stream` + `agentDefaultModel.currentSelection()`，参考 `dsh-english-coach/lib/ai.js` 的 `streamOnce` 消息构造；缺模型返回 503 `AI_UNAVAILABLE` |
 | POST | `/guide` | body `{id,force?:boolean}` → `{card:{what,method,findings,limits},generatedAt,fromCache}`；AI 只生成四段文字，提示词注入论文 title+summary+前 3 页文本（截断 3000 字）；`related` 由服务端从 frontmatter 直接附在响应顶层 `{related}`。生成结果写入 `state.guideCache`；`force=true` 重算 |
@@ -88,13 +98,15 @@
 - `kb_paper_list({query?,limit?})` → 论文清单（title/id/year），`limit` 夹 1–100
 - `kb_paper_text({id,pages?})` → 指定页文本（带 `[pN]` 前缀，方便 AI 回答时引用）；`pages` 非法时返回 `{error}`；单次最多返回 120 页 / 12 万字符，截断时带 `truncated:true`
 - `kb_paper_search({query,limit?})` → 在 `_raw/text` 中全文检索，返回 `{id,page,snippet}`，`limit` 夹 1–50
+- `kb_dup_check({doi?,title?,year?,candidates?})` → 判重（三支判据 + 姊妹研究）。单条返回 `{verdict,basis,evidence,matches}`，批量返回 `{results:[…]}`。**入库前必调**
+- `kb_fetch_verify({items:[{path,doi?,title?}]})` → 逐篇验真，返回 `{results:[…],summary:{ok,suspect,fake,missing}}`。一次最多 50 篇
 
 工具只调用同一 service，不重复实现解析。
 
 ## 4. Client 注册席位（与 Agentero 同构）
 
 - 右侧栏**两个** tab 类型（曾经是三个：「清单」与「综述」已合并成「文献库」）：
-  - 文献库 tab：`kind:'lectero.library'`，`id:'lectero.library'`，`guide` 只有一张入口卡；正文通过 `ctx.slots.register({name:'sidebar.right.pane.tab',key:LIB_ID,...}, WorkspacePanel)` 提供。`WorkspacePanel` 内部横切四个视图（清单 / 检索 / 矩阵 / 笔记），选区（picked ids）提在 WorkspacePanel 这一层，跨视图保留。
+  - 文献库 tab：`kind:'lectero.library'`，`id:'lectero.library'`，`guide` 只有一张入口卡；正文通过 `ctx.slots.register({name:'sidebar.right.pane.tab',key:LIB_ID,...}, WorkspacePanel)` 提供。`WorkspacePanel` 内部横切五个视图（清单 / 采集 / 检索 / 矩阵 / 笔记）；「采集」是文献管理器那一端：检索 → 待取件 → 取件/验真 → 判重 → 入库骨架，选区（picked ids）提在 WorkspacePanel 这一层，跨视图保留。
   - 论文阅读 tab：`kind:'lectero.paper'`，`id:'lectero.paper'`，用 `openResource('dsh-resource://lectero-paper/<id>', {params:{id,page}})` 或 `openTab(READER_KIND,{params:{id,page},multiple:true})` 打开（参数进入 `tab.navigation.params`）；正文同样注册 `sidebar.right.pane.tab`。
   - 两个 tab 类型都注册 `sidebar.right.pane.tab.title` slot 显示标题（`WorkspaceTitle` / `ReaderTitle`）。
   - `ReviewPanel` 仍存在，但只作为 WorkspacePanel 的内层组件（受控：外层传 `panel` / `onPanel` / `onToggle` / `picked` / `hideHead`），不再单独注册 tab。

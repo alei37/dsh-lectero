@@ -105,6 +105,16 @@ function createKbrFace(ctx, t) {
     }),
     deleteCollection: (id) => requestJson(API_BASE + '/collections?id=' + encodeURIComponent(id), { method: 'DELETE' }),
     assignCollections: (paperId, collectionIds) => post(API_BASE + '/collections/assign', { paperId, collectionIds }),
+    // --- 采集：检索 / 候选池 / 取件 / 验真 / 判重 / 入库骨架 ---
+    acquireMeta: () => getJson(API_BASE + '/acquire/meta'),
+    acquireSearch: (payload) => post(API_BASE + '/acquire/search', payload || {}),
+    acquirePool: () => getJson(API_BASE + '/acquire/pool'),
+    acquireQueue: (items) => post(API_BASE + '/acquire/pool', { items }),
+    acquireFetch: (items) => post(API_BASE + '/acquire/fetch', { items }),
+    acquireFetchStatus: (jobId) => getJson(API_BASE + '/acquire/fetch/status?jobId=' + encodeURIComponent(jobId)),
+    acquireVerify: (items) => post(API_BASE + '/acquire/verify', { items }),
+    acquireDupCheck: (payload) => post(API_BASE + '/acquire/dup-check', payload || {}),
+    acquireDraft: (payload) => post(API_BASE + '/acquire/draft', payload || {}),
     // --- 从本地 Zotero 迁移（只读扫描 Zotero，写的是 Lectero 自己的笔记/state） ---
     scanZotero: (payload) => post(API_BASE + '/import/zotero/scan', payload || {}),
     startZoteroImport: (payload) => post(API_BASE + '/import/zotero/start', payload || {}),

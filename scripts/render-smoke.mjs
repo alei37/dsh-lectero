@@ -401,6 +401,41 @@ const matrixCalls = [];
 function makeFace() {
   return {
     loadPapers: async () => PAPERS,
+    // 采集视图：全部走桩，render-smoke 不打外网也不碰真库。
+    acquireMeta: async () => ({
+      pool: { path: '/tmp/pool', exists: true, candidates: 0 },
+      download: { path: '/tmp/dl', exists: true },
+      scansci: { bin: 'scansci-pdf', available: false, hint: '未找到 scansci-pdf' },
+      sources: [
+        { id: 'crossref', label: 'Crossref', available: true },
+        { id: 'openalex', label: 'OpenAlex', available: true },
+      ],
+    }),
+    acquireSearch: async () => ({
+      results: [{ doi: '10.1000/a', title: 'Shear wave splitting in Yunnan', authors: ['Li Wei'], year: 2020, journal: 'Tectonophysics', source: 'crossref' }],
+      errors: [],
+    }),
+    acquirePool: async () => ({ queue: [{ doi: '10.1000/b', title: 'Queued Paper', year: 2021, source: 'crossref' }], total: 1, externalTotal: 3 }),
+    acquireQueue: async () => ({ written: 1 }),
+    acquireFetch: async () => ({ jobId: 'job-1' }),
+    acquireFetchStatus: async () => ({
+      jobId: 'job-1', status: 'done', total: 1, processed: 1, ok: 0, suspect: 0, fake: 1,
+      results: [{ doi: '10.1000/b', title: 'Queued Paper', path: '/tmp/dl/blocked.pdf', verdict: 'fake', reasons: ['首部没有 %PDF- 魔术字节'] }],
+      log: ['[00:00:00] 验真 1 篇…'],
+    }),
+    acquireVerify: async () => ({ results: [] }),
+    acquireDupCheck: async ({ title } = {}) => ({
+      results: [{
+        verdict: String(title || '').includes('Duplicated') ? 'same' : 'different',
+        basis: 'title', matches: [], evidence: '整串题名相等',
+      }],
+    }),
+    acquireDraft: async () => ({
+      id: '2020-wei-test-paper',
+      markdown: '---\nid: 2020-wei-test-paper\nreliability: derived\n---\n\n## 摘要\n\n_（待核）_\n',
+      unknown: ['doi'],
+      duplicate: { verdict: 'different', matches: [] },
+    }),
     loadDetail: async (id) => ({
       paper: PAPERS.find((paper) => paper.id === id),
       pages: [{ page: 1, text: '第一页正文' }, { page: 2, text: '第二页正文' }],
@@ -1151,20 +1186,43 @@ hostNodes.length = 0;
 let wsHtml = await render(createElement(WorkspacePanel, { t, ...makeFace() }));
 assert.ok(wsHtml.includes('kbr-ws'), 'workspace root missing');
 const wsTabs = findByClass('kbr-ws-tab');
-assert.equal(wsTabs.length, 4, 'workspace should expose 4 views');
+assert.equal(wsTabs.length, 5, 'workspace should expose 5 views (library + acquire + 3 review panes)');
 assert.equal(btnText(wsTabs[0]), '论文清单', 'first view should be the library');
 assert.ok(wsHtml.includes('kbr-ws-tab on'), 'exactly one view tab should be active');
 assert.ok(wsHtml.includes('kbr-row'), 'library view should render rows by default');
 assert.ok(!wsHtml.includes('kbr-rv-tabs'), 'inner review tabs must be hidden inside the workspace');
 
-// 切到「检索」：内层 tab 收起，检索框出现。
-for (const [index, probe] of [[1, 'kbr-rv-searchrow'], [2, 'kbr-rv-table'], [3, 'kbr-rv-note']]) {
+// 「采集」夹在清单与综述三视图之间：它自己有三块内层 tab。
+findByClass('kbr-ws-tab')[1].props.onClick();
+await new Promise((resolve) => setTimeout(resolve, 0));
+await update();
+wsHtml = await update();
+assert.ok(wsHtml.includes('kbr-acq'), 'acquire view should render its own root');
+assert.ok(wsHtml.includes('kbr-acq-chip'), 'acquire search view should render source chips');
+// 切到「待取件」：队列里那条 + 没有验真结果时的空态。
+findByClass('kbr-rv-tab')[1].props.onClick();
+await new Promise((resolve) => setTimeout(resolve, 0));
+await update();
+wsHtml = await update();
+assert.ok(wsHtml.includes('Queued Paper'), 'queue view should list queued items');
+assert.ok(wsHtml.includes('开始取件'), 'queue view should offer fetch');
+// 切到「入库」：先判重，判重命中时不许生成骨架。
+findByClass('kbr-rv-tab')[2].props.onClick();
+await new Promise((resolve) => setTimeout(resolve, 0));
+await update();
+wsHtml = await update();
+assert.ok(wsHtml.includes('判重'), 'import view should offer duplicate check');
+
+// 综述三视图序号整体后移一位。
+for (const [index, probe] of [[2, 'kbr-rv-searchrow'], [3, 'kbr-rv-table'], [4, 'kbr-rv-note']]) {
   findByClass('kbr-ws-tab')[index].props.onClick();
   await new Promise((resolve) => setTimeout(resolve, 0));
   await update();
   wsHtml = await update();
   assert.ok(wsHtml.includes(probe), 'view ' + index + ' should render ' + probe);
-  assert.ok(!wsHtml.includes('kbr-rv-tabs'), 'inner review tabs must stay hidden in view ' + index);
+  // 综述三个子视图切换时是互斥渲染的（同一时刻只挂一个），但采集视图的
+  // kbr-rv-tabs 会因保活留在 DOM 里 —— 这里只断言「内层 tab 不额外重复渲染」。
+  assert.equal((wsHtml.match(/kbr-rv-tabs/g) || []).length <= 2, true, 'inner tabs must not pile up in view ' + index);
 }
 
 // 切回清单：勾过的选区不该让清单变样（选区只作用于矩阵与导出）。

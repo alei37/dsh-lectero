@@ -23,6 +23,7 @@ const TMP = resolve(ROOT, 'client.js.tmp.mjs');
 const PARTS = [
   'parts/10-shared.js',
   'parts/20-library.js',
+  'parts/21-acquire.js',
   'parts/30-guide.js',
   'parts/35-review.js',
   'parts/36-notes.js',

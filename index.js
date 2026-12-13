@@ -106,7 +106,7 @@ export function apply(ctx, config = {}) {
       if (logger?.warn) logger.warn(`[${NAME}] webServer 不可用，HTTP 接口未注册`);
       return;
     }
-    disposers.push(registerRoutes({ webServer, service, logger }));
+    disposers.push(registerRoutes({ webServer, service, logger, config }));
   }));
 
   disposers.push(ctx.inject(['tools'], (toolsCtx) => {

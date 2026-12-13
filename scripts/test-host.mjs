@@ -219,7 +219,11 @@ async function main() {
     invalidatePapers: () => paperCache.invalidate(),
     updatePaperState: (paperId) => paperCache.updateState(paperId),
   };
-  const dispose = registerRoutes({ webServer, service, logger: console });
+  // 采集端点写盘必须落进临时目录，绝不能碰真实 KB/_inbox。
+  const acquireDir = path.join(tmp, 'acquire');
+  fs.mkdirSync(acquireDir, { recursive: true });
+  const acquireConfig = { acquire: { poolDir: acquireDir, downloadDir: acquireDir, scansciBin: '/nonexistent/scansci-pdf' } };
+  const dispose = registerRoutes({ webServer, service, config: acquireConfig, logger: console });
   assert.equal(webServer.routes.length, 1);
   assert.equal(ROUTE_PREFIX, '/lectero/api', 'route prefix should be /lectero/api');
   assert.equal(webServer.routes[0].path, ROUTE_PREFIX);
@@ -831,6 +835,61 @@ async function main() {
 
   // -- Agent 工具：直接复用 service 的论文缓存与全文索引 ---------------------
   {
+    // 采集端点：不依赖外网（检索不在这里打；取件用 cfg 指向的空目录）。
+    res = await call(row, 'GET', base + '/acquire/meta');
+    assert.equal(res.json.ok, true, 'acquire meta must always answer');
+    assert.ok(Array.isArray(res.json.data.sources));
+    assert.equal(typeof res.json.data.scansci.available, 'boolean');
+
+    res = await call(row, 'GET', base + '/acquire/pool');
+    assert.equal(res.json.ok, true);
+    assert.ok(Array.isArray(res.json.data.queue));
+
+    res = await call(row, 'POST', base + '/acquire/dup-check', { title: 'A Test Paper' });
+    assert.equal(res.json.data.results[0].verdict, 'same');
+    assert.equal(res.json.data.results[0].matches[0].id, id);
+    res = await call(row, 'POST', base + '/acquire/dup-check', { title: 'Nothing Like It' });
+    assert.equal(res.json.data.results[0].verdict, 'different');
+    res = await call(row, 'POST', base + '/acquire/dup-check', {});
+    assert.equal(res.json.error.code, 'invalid_request');
+
+    res = await call(row, 'POST', base + '/acquire/draft', {
+      candidate: { title: 'A Test Paper', doi: '10.1000/test', authors: ['Li Wei'], year: 2020, journal: 'Test Journal' },
+    });
+    assert.equal(res.json.ok, true);
+    // 作者是「名 姓」写法，id 取姓氏（作者项里最后那个词）。
+    assert.equal(res.json.data.id, '2020-wei-test-paper', 'draft id must follow schema: year-firstauthor-keywords');
+    assert.ok(res.json.data.markdown.includes('reliability: derived'), 'draft must default to derived');
+    assert.ok(res.json.data.markdown.includes('_（待核）_'), 'draft must never invent numbers');
+    assert.equal(res.json.data.duplicate.verdict, 'same', 'draft must report duplicates');
+    res = await call(row, 'POST', base + '/acquire/draft', {});
+    assert.equal(res.json.error.code, 'invalid_request');
+
+    res = await call(row, 'POST', base + '/acquire/verify', { items: [{ path: path.join(tmp, 'nope.pdf') }] });
+    assert.equal(res.json.data.results[0].verdict, 'missing');
+    res = await call(row, 'POST', base + '/acquire/verify', { items: [] });
+    assert.equal(res.json.error.code, 'invalid_request');
+
+    res = await call(row, 'POST', base + '/acquire/pool', { items: [{ doi: '10.1000/x', title: 'Queue Me' }] });
+    assert.equal(res.json.data.written, 1);
+    res = await call(row, 'GET', base + '/acquire/pool');
+    assert.ok(res.json.data.queue.some((item) => item.title === 'Queue Me'), 'pool append must be readable back');
+
+    res = await call(row, 'POST', base + '/acquire/fetch', { items: [{ doi: '10.1000/nothing', title: 'Not Fetchable' }] });
+    if (res.json.ok) {
+      const jobId = res.json.data.jobId;
+      let status = null;
+      for (let attempt = 0; attempt < 60; attempt += 1) {
+        status = await call(row, 'GET', base + '/acquire/fetch/status?jobId=' + encodeURIComponent(jobId));
+        if (status.json.data?.status !== 'running') break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.equal(status.json.data.status, 'done', 'fetch job must settle even without scansci');
+      assert.equal(status.json.data.results[0].verdict, 'missing', 'missing PDF must not be reported as ok');
+    }
+    res = await call(row, 'POST', base + '/acquire/fetch', { items: [] });
+    assert.equal(res.json.error.code, 'invalid_request');
+
     const toolDefs = new Map();
     const fakeTools = {
       register(definition) {
@@ -849,7 +908,7 @@ async function main() {
     };
     const disposeTools = registerTools({ tools: fakeTools, service: toolService, logger: console });
     assert.deepEqual([...toolDefs.keys()].sort(),
-      ['kb_paper_list', 'kb_paper_search', 'kb_paper_text']);
+      ['kb_dup_check', 'kb_fetch_verify', 'kb_paper_list', 'kb_paper_search', 'kb_paper_text']);
 
     const list = await toolDefs.get('kb_paper_list').run({ query: 'test', limit: -5 });
     assert.equal(list.total, 1);
@@ -871,6 +930,25 @@ async function main() {
     const legacyHit = await toolDefs.get('kb_paper_search').run({ query: 'uniqueword' });
     assert.equal(legacyHit.hits[0].page, 3, 'tool must surface old-marker page numbers too');
     assert.equal((await toolDefs.get('kb_paper_search').run({ query: '  ' })).error, 'query 不能为空');
+
+    // 判重：库内这一篇必须能被自己的题名认出来，否则下次入库就会建重复笔记。
+    const dup = await toolDefs.get('kb_dup_check').run({ title: 'A Test Paper' });
+    assert.equal(dup.verdict, 'same');
+    assert.equal(dup.matches[0].id, id);
+    assert.equal((await toolDefs.get('kb_dup_check').run({})).error, 'doi 与 title 至少给一个');
+    const dupBatch = await toolDefs.get('kb_dup_check').run({
+      candidates: [{ title: 'A Test Paper' }, { title: 'Nothing Like It Exists Here' }],
+    });
+    assert.equal(dupBatch.results.length, 2);
+    assert.equal(dupBatch.results[0].verdict, 'same');
+    assert.equal(dupBatch.results[1].verdict, 'different');
+
+    // 验真工具：不存在的路径必须报 missing，不能因为「没报错」就算通过。
+    const verifyTool = toolDefs.get('kb_fetch_verify');
+    assert.equal((await verifyTool.run({ items: [] })).error, 'items 不能为空，每项需要 path');
+    const verified = await verifyTool.run({ items: [{ path: path.join(tmp, 'ghost.pdf') }] });
+    assert.equal(verified.results[0].verdict, 'missing');
+    assert.equal(verified.summary.missing, 1);
     disposeTools();
   }
 
