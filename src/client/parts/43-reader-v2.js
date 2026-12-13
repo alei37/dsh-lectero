@@ -1899,6 +1899,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
         key: pageNo,
         doc,
         lib,
+        viewer: docEntry?.viewer || null,
         pageNo,
         scale,
         rotation,
@@ -1922,6 +1923,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     : h(PdfPageView, {
       doc,
       lib,
+      viewer: docEntry?.viewer || null,
       pageNo: page,
       scale,
       rotation,

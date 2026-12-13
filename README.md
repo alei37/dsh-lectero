@@ -9,7 +9,7 @@
     <a href="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml">
       <img src="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml/badge.svg" alt="CI" />
     </a>
-    <img src="https://img.shields.io/badge/version-0.5.0-blue" alt="Version 0.5.0" />
+    <img src="https://img.shields.io/badge/version-0.5.1-blue" alt="Version 0.5.1" />
     <img src="https://img.shields.io/badge/node-%3E%3D22.12-brightgreen" alt="Node >= 22.12" />
     <img src="https://img.shields.io/badge/dependencies-zero-teal" alt="Zero Runtime Dependencies" />
     <a href="./LICENSE">
@@ -45,6 +45,7 @@
 ### 2. 现代 PDF.js 原生精读体验
 
 - **丝滑阅读手感**：基于随包分发的 PDF.js（离线可用），**默认连续上下滚动**；支持 `Ctrl/Cmd + 滚轮` 鼠标锚点缩放、放大后按住 `Space + 左键` 拖拽平移、单页 / 连续切换、旋转与夜间反色；工具栏常驻「适合宽度」，底部进度条可直接拖动跳页。
+- **字体/选区更稳**：随包自带 CJK CMap 与 14 个标准字体数据，老 PDF、未嵌入字体和中文旧编码不再回退成乱码；文本层改用 PDF.js 官方 `TextLayerBuilder`，选区在跨行、页边缘和复制时不再闪烁或漂移。
 - **划词即溯源**：PDF 真文本层选区（兼容双栏与中文），划词弹出 Zotero 风格紧凑浮条：支持 **5 色高亮 / 下划线**、**划词翻译**、**带页码丢回当前 AI 对话**、**随手记笔记** 与 **一键复制引用**。
 - **长文导航工具**：PDF 原生目录（支持关键词过滤）、书签与最近跳转位置、印刷页码标签（如 `iv` / `A-3`）、页内与整篇全文检索、页面缩略图、专注模式；**精确续读**会记住上次的页码和页内位置（连续/单页模式都适用），重新打开回到原处。
 - **AI 折叠带读**：顶部默认收起为单行紧凑条，按需生成「讲什么 / 方法 / 结论 / 局限」四段结构化导读并缓存。

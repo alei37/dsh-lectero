@@ -90,7 +90,7 @@ function PdfLinkLayer({ links, onOpen }) {
 
 function PdfPageViewInner(props) {
   const {
-    doc, lib, pageNo, scale, rotation, width, height, pageHeight,
+    doc, lib, viewer, pageNo, scale, rotation, width, height, pageHeight,
     dark, annotations, findRects, activeFind, markBbox, markMode,
     eager, onSelect, onAnnotClick, onLink, onPageReady, onVisible, onBlank,
   } = props;
@@ -235,35 +235,63 @@ function PdfPageViewInner(props) {
     };
   }, [pageObj, viewport, visible]);
 
-  // 文本层：PDF.js 自己的 TextLayer，跨行/多栏/中文都由它排。
+  // 文本层：优先用 PDF.js 官方 TextLayerBuilder。它除了排字，还负责
+  // endOfContent / .selecting 状态 / 全局 selectionchange 监听与 copy 规范化；
+  // 直接用 TextLayer 会漏掉这些，选区在页边缘和跨行时容易闪、漂、被截断。
   kbrUseEffect(() => {
     if (!visible || !pageObj || !viewport || !lib || !textRef.current) return undefined;
     const host = textRef.current;
-    host.innerHTML = '';
-    host.className = PDF_TEXT_CSS_CLASS;
-    host.style.setProperty('--total-scale-factor', String(viewport.scale * (viewport.userUnit || 1)));
-    host.style.setProperty('--scale-round-x', '1px');
-    host.style.setProperty('--scale-round-y', '1px');
+    host.replaceChildren();
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const totalScale = String(viewport.scale * (viewport.userUnit || 1));
+    const paintBox = (div) => {
+      div.classList.add('kbr-pdf-text');
+      div.style.setProperty('--total-scale-factor', totalScale);
+      div.style.setProperty('--scale-round-x', '1px');
+      div.style.setProperty('--scale-round-y', '1px');
+    };
     let cancelled = false;
+    let builder = null;
     let layer = null;
+    const fail = (error) => {
+      if (!cancelled) setFailure((prev) => prev || error?.message || 'text layer failed');
+    };
     try {
-      layer = new lib.TextLayer({
-        textContentSource: pageObj.streamTextContent({ includeMarkedContent: true }),
-        container: host,
-        viewport,
-      });
-      layer.render().catch((error) => {
-        if (!cancelled) setFailure((prev) => prev || error?.message || 'text layer failed');
-      });
+      const Builder = viewer && viewer.TextLayerBuilder;
+      if (typeof Builder === 'function') {
+        builder = new Builder({
+          pdfPage: pageObj,
+          abortSignal: controller ? controller.signal : null,
+          onAppend: (div) => {
+            if (cancelled) return;
+            paintBox(div);
+            host.replaceChildren(div);
+          },
+        });
+        builder.render({ viewport }).catch(fail);
+      } else {
+        // 极旧 chunk 没有 TextLayerBuilder 时退回 raw TextLayer，至少能选字。
+        const div = document.createElement('div');
+        paintBox(div);
+        host.replaceChildren(div);
+        layer = new lib.TextLayer({
+          textContentSource: pageObj.streamTextContent({ includeMarkedContent: true }),
+          container: div,
+          viewport,
+        });
+        layer.render().catch(fail);
+      }
     } catch (error) {
-      setFailure(error?.message || 'text layer failed');
+      fail(error);
     }
     return () => {
       cancelled = true;
+      try { controller?.abort(); } catch { /* ignore */ }
+      try { builder?.cancel(); } catch { /* ignore */ }
       try { layer?.cancel(); } catch { /* ignore */ }
-      try { host.innerHTML = ''; } catch { /* ignore */ }
+      try { host.replaceChildren(); } catch { /* ignore */ }
     };
-  }, [pageObj, viewport, visible, lib]);
+  }, [pageObj, viewport, visible, lib, viewer]);
 
   // 链接层：PDF 内部 dest 与外链。
   kbrUseEffect(() => {
@@ -404,7 +432,7 @@ function PdfPageViewInner(props) {
           })))
           : null,
         h(PdfFindLayer, { rects: findRects, activeMatch: activeFind }),
-        h('div', { ref: textRef, className: PDF_TEXT_CSS_CLASS }),
+        h('div', { ref: textRef, className: 'kbr-pdf-text-host' }),
         h(PdfLinkLayer, { links, onOpen: (target) => onLink && onLink(target) }))
       : h('div', { className: 'kbr-pdf-placeholder' }, String(pageNo)),
     visible && status === 'idle'

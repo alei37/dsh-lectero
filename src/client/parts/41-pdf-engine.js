@@ -14,9 +14,35 @@ const PDF_MAX_MATCHES = 300;
 
 let pdfEnginePromise = null;
 
+/**
+ * PDF.js 的 CMap 与 14 个标准字体数据不随 engine chunk 内嵌：缺了它们，
+ * 未嵌入字体的老 PDF 会回退/警告，CJK 旧编码还可能直接抽错字。
+ * Host 的 /assets/pdfjs 路由提供随包分发的数据，这里只把绝对 URL 交给 chunk。
+ */
+function pdfAssetBase(kind) {
+  const rel = `${API_BASE}/assets/pdfjs/${kind}/`;
+  try {
+    if (typeof location !== 'undefined' && location && location.href) {
+      return new URL(rel, location.href).href;
+    }
+  } catch { /* fall through */ }
+  return rel;
+}
+
+function installPdfResources() {
+  if (typeof globalThis === 'undefined') return;
+  try {
+    globalThis.__lecteroPdfResources = {
+      cMapUrl: pdfAssetBase('cmaps'),
+      standardFontDataUrl: pdfAssetBase('standard_fonts'),
+    };
+  } catch { /* ignore: chunk falls back to warnings, reader still works */ }
+}
+
 /** 懒加载 PDF.js chunk；第一次打开有 PDF 的论文才付这 6.8MB 的代价。 */
 function loadPdfEngine() {
   if (pdfEnginePromise) return pdfEnginePromise;
+  installPdfResources();
   if (typeof require === 'undefined' || !require || typeof require.async !== 'function') {
     return Promise.reject(new Error('PDF engine is unavailable in this environment'));
   }
@@ -24,7 +50,10 @@ function loadPdfEngine() {
     if (!mod || typeof mod.openPdf !== 'function') throw new Error('PDF engine export missing');
     const lib = typeof globalThis !== 'undefined' ? globalThis.pdfjsLib : null;
     if (!lib) throw new Error('pdfjsLib global missing');
-    return { openPdf: mod.openPdf, lib };
+    // pdfjsViewer.TextLayerBuilder 才是完整实现：endOfContent、selecting 状态、
+    // 全局选区监听和复制规范化都在里面；直接用 TextLayer 会漏掉这些。
+    const viewer = typeof globalThis !== 'undefined' ? globalThis.pdfjsViewer : null;
+    return { openPdf: mod.openPdf, lib, viewer };
   }).catch((error) => {
     pdfEnginePromise = null;
     throw error;
@@ -81,6 +110,7 @@ function acquirePdfDocument(id, onState) {
       entry.doc = doc;
       entry.session = session;
       entry.lib = engine.lib;
+      entry.viewer = engine.viewer;
       if (entry.disposed) {
         try { session.dispose(); } catch { /* ignore */ }
       }
@@ -107,6 +137,7 @@ function acquirePdfDocument(id, onState) {
       id,
       doc: entry.doc,
       lib: entry.lib,
+      viewer: entry.viewer,
       pageSizes: entry.pageSizes,
       textCache: entry.textCache,
       entry,

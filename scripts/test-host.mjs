@@ -243,7 +243,17 @@ async function main() {
   assert.deepEqual(parseByteRange('bytes=5-2', 100), { unsatisfied: true });
   assert.deepEqual(parseByteRange('items=0-1', 100), { unsatisfied: true });
 
-  let res = await call(webServer.routes[0], 'GET', `${base}/health`);
+  // PDF.js 字体资源：白名单目录、不可变缓存、路径穿越被拒。
+  let res = await call(webServer.routes[0], 'GET', `${base}/assets/pdfjs/cmaps/Adobe-GB1-UCS2.bcmap`);
+  assert.equal(res.statusCode, 200);
+  assert.ok(res.raw.length > 1000, 'cmap asset should be served');
+  assert.match(res.headers['content-type'], /octet-stream/);
+  assert.match(res.headers['cache-control'], /immutable/);
+  res = await call(webServer.routes[0], 'GET', `${base}/assets/pdfjs/cmaps/..%2F..%2Fpackage.json`);
+  assert.equal(res.statusCode, 404);
+  res = await call(webServer.routes[0], 'GET', `${base}/assets/pdfjs/evil/x.bcmap`);
+  assert.equal(res.statusCode, 404);
+  res = await call(webServer.routes[0], 'GET', `${base}/health`);
   assert.equal(res.json.ok, true);
   assert.equal(res.json.data.paperCount, 1);
 

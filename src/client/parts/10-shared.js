@@ -1793,6 +1793,8 @@ const CSS_CHUNKS = [`
 }
 
 /* PDF.js TextLayer：透明文字，浏览器原生选区。 */
+.kbr-pdf-text-host { position: absolute; inset: 0; z-index: 2; overflow: clip; }
+.kbr-pdf-text:focus { outline: none; }
 .kbr-pdf-text {
   position: absolute; inset: 0; overflow: clip; z-index: 2;
   text-align: initial; letter-spacing: normal; word-spacing: normal;
@@ -1820,6 +1822,8 @@ const CSS_CHUNKS = [`
   cursor: default; user-select: none;
 }
 .kbr-pdf-text ::selection { background: rgba(65, 118, 230, .28); }
+.kbr-pdf-text br::selection { background: transparent; }
+.kbr-pdf-text.selecting .endOfContent { top: 0; }
 
 /* 标注层在文本层下面：划词优先，点标注靠坐标命中。 */
 .kbr-pdf-annot-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }

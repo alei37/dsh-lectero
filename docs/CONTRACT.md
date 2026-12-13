@@ -14,7 +14,7 @@
 - `dsh.client`: `{platform:'web', immediately:true, inject:[...]}`；注入 `@deepseek-ai/dsh-client-locale`、`@deepseek-ai/dsh-client-ui-sidebar-right`、`@deepseek-ai/dsh-client-ui-conversation`、`@deepseek-ai/dsh-client-ui-session`。
 - Host 入口 `index.js`：`apply(ctx, config)`，`ctx.inject(['webServer'], ...)` 注册路由；`ctx.inject(['llm','agentDefaultModel'], ...)` 惰性构造 AI；可选注册 `tools`。
 - Client 产物 `client.js` 由 `scripts/build-client.mjs` 从 `src/client/parts/*.js` 拼成单个 `window.__ModuleLoader__.load({id:'dsh-lectero',factory(require){...}})`；与 `dsh-flowchart` 同构，禁止 import/export 出现在 parts 中；`node --check` 必须通过。
-- 阅读器 v2 另带一个懒加载 chunk `client.pdf.js`（PDF.js 6.3.289，构建时从 `vendor/client.pdf.js` 复制到包根）。Host 的 `/plugins/<pkg>/<chunk>?rev=` 原生支持它，不需要新增 Host 路由。
+- 阅读器 v2 另带一个懒加载 chunk `client.pdf.js`（PDF.js 6.3.289，构建时从 `vendor/client.pdf.js` 复制到包根）。Host 的 `/plugins/<pkg>/<chunk>?rev=` 原生支持它。PDF.js 所需的 CMap 与 14 个标准字体数据放在 `assets/pdfjs/`，由本插件自己的只读路由 `/lectero/api/assets/pdfjs/<kind>/<file>` 提供（不依赖 DSH 构建期 assets 约定）。
 
 ## 1. 路径与配置
 
@@ -34,6 +34,7 @@
 | 方法 | 路径 | 说明 / 响应数据 |
 |---|---|---|
 | GET | `/health` | `{status:'ok',kbPath,paperCount,aiAvailable,modelLabel}` |
+| GET | `/assets/pdfjs/(cmaps|standard_fonts)/:file` | PDF.js CMap / 标准字体数据，白名单目录，不可变缓存 |
 | GET | `/papers` | `[{id,title,authors,year,type,journal,doi,topic,region,method,tags,related,summary,source,notePath,noteMtime,textPages,figureCount,hasPdf,bodyLength,read,excerptCount,progressPage}]`，按 id 稳定排序；来自笔记 frontmatter + `_raw` 目录统计。`progressPage` = 该篇最后停留的页码（0 表示没读过），清单据此显示「读到 5 / 12」，点行直接续读；`noteMtime` 供写回冲突检测 |
 | GET | `/papers/:id` | `{paper:<上述单项>, pages:[{page,text}], figures:[page数字]}`；pages 来自 `_raw/text/<id>.txt`，页标记兼容 `=== [page N] ===` 与旧版 `===== PAGE N =====`（`lib/kb.js` 的共享 `PAGE_RE`）；`source:null` 时 hasPdf=false，pages 仍可用 |
 | GET | `/papers/:id/figure?page=N` | 二进制 `image/png`：`_raw/figures/<id>/pNN.png`（N 两位补零）；缺失 404 |
