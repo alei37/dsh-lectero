@@ -1670,6 +1670,16 @@ const CSS_CHUNKS = [`
 .kbr-pdf-toolbar {
   position: relative; flex: 0 0 auto; background: var(--kbr-surface);
   border-bottom: 1px solid var(--kbr-line);
+  container-type: inline-size;
+}
+.kbr-pdf-fitwrap { display: inline-flex; flex: 0 0 auto; }
+/* 340px 侧栏下工具栏放不下全部按钮：按容器宽度逐级收起低频控件，
+   而不是把右侧的查找/标注裁掉。两个都只是入口，··· 菜单里仍有。 */
+@container (max-width: 430px) {
+  .kbr-pdf-fitwrap { display: none; }
+}
+@container (max-width: 380px) {
+  .kbr-pdf-toolbar .kbr-zoomlabel { display: none; }
 }
 .kbr-pdf-tb-row { display: flex; align-items: center; gap: 3px; padding: 4px 6px; min-width: 0; }
 .kbr-pdf-tb-single { flex-wrap: nowrap; overflow: visible; }
@@ -1693,8 +1703,30 @@ const CSS_CHUNKS = [`
 .kbr-pdf-more-item:hover { background: var(--kbr-hover); color: var(--kbr-fg); }
 .kbr-pdf-more-item.on { color: var(--kbr-accent); }
 .kbr-pdf-more-item span:nth-child(2) { flex: 1; min-width: 0; }
-.kbr-pdf-progress { height: 2px; background: var(--kbr-line); overflow: hidden; }
-.kbr-pdf-progress span { display: block; height: 100%; background: var(--kbr-accent); transition: width .18s ease; }
+.kbr-pdf-scrub {
+  display: block; width: 100%; height: 15px; margin: 0; padding: 0;
+  appearance: none; -webkit-appearance: none; background: transparent;
+  cursor: pointer; touch-action: none;
+}
+.kbr-pdf-scrub::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--kbr-accent) var(--kbr-pdf-progress, 0%), var(--kbr-line) var(--kbr-pdf-progress, 0%));
+}
+.kbr-pdf-scrub::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 11px; height: 11px; margin-top: -4px; border: 0; border-radius: 50%;
+  background: var(--kbr-accent); box-shadow: 0 1px 3px rgba(0,0,0,.28);
+  opacity: 0; transition: opacity .12s ease;
+}
+.kbr-pdf-scrub:hover::-webkit-slider-thumb,
+.kbr-pdf-scrub:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.kbr-pdf-scrub::-moz-range-track { height: 3px; background: var(--kbr-line); }
+.kbr-pdf-scrub::-moz-range-progress { height: 3px; background: var(--kbr-accent); }
+.kbr-pdf-scrub::-moz-range-thumb {
+  width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--kbr-accent);
+}
+.kbr-pdf-scrub:focus-visible { outline: 1px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-pdf-scrub:disabled { cursor: default; opacity: .5; }
 
 .kbr-pdf-stage {
   flex: 1; min-height: 0; overflow: auto; padding: 12px 10px 28px;

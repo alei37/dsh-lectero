@@ -1699,6 +1699,16 @@ const CSS_CHUNKS = [`
 .kbr-pdf-toolbar {
   position: relative; flex: 0 0 auto; background: var(--kbr-surface);
   border-bottom: 1px solid var(--kbr-line);
+  container-type: inline-size;
+}
+.kbr-pdf-fitwrap { display: inline-flex; flex: 0 0 auto; }
+/* 340px 侧栏下工具栏放不下全部按钮：按容器宽度逐级收起低频控件，
+   而不是把右侧的查找/标注裁掉。两个都只是入口，··· 菜单里仍有。 */
+@container (max-width: 430px) {
+  .kbr-pdf-fitwrap { display: none; }
+}
+@container (max-width: 380px) {
+  .kbr-pdf-toolbar .kbr-zoomlabel { display: none; }
 }
 .kbr-pdf-tb-row { display: flex; align-items: center; gap: 3px; padding: 4px 6px; min-width: 0; }
 .kbr-pdf-tb-single { flex-wrap: nowrap; overflow: visible; }
@@ -1722,8 +1732,30 @@ const CSS_CHUNKS = [`
 .kbr-pdf-more-item:hover { background: var(--kbr-hover); color: var(--kbr-fg); }
 .kbr-pdf-more-item.on { color: var(--kbr-accent); }
 .kbr-pdf-more-item span:nth-child(2) { flex: 1; min-width: 0; }
-.kbr-pdf-progress { height: 2px; background: var(--kbr-line); overflow: hidden; }
-.kbr-pdf-progress span { display: block; height: 100%; background: var(--kbr-accent); transition: width .18s ease; }
+.kbr-pdf-scrub {
+  display: block; width: 100%; height: 15px; margin: 0; padding: 0;
+  appearance: none; -webkit-appearance: none; background: transparent;
+  cursor: pointer; touch-action: none;
+}
+.kbr-pdf-scrub::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--kbr-accent) var(--kbr-pdf-progress, 0%), var(--kbr-line) var(--kbr-pdf-progress, 0%));
+}
+.kbr-pdf-scrub::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 11px; height: 11px; margin-top: -4px; border: 0; border-radius: 50%;
+  background: var(--kbr-accent); box-shadow: 0 1px 3px rgba(0,0,0,.28);
+  opacity: 0; transition: opacity .12s ease;
+}
+.kbr-pdf-scrub:hover::-webkit-slider-thumb,
+.kbr-pdf-scrub:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.kbr-pdf-scrub::-moz-range-track { height: 3px; background: var(--kbr-line); }
+.kbr-pdf-scrub::-moz-range-progress { height: 3px; background: var(--kbr-accent); }
+.kbr-pdf-scrub::-moz-range-thumb {
+  width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--kbr-accent);
+}
+.kbr-pdf-scrub:focus-visible { outline: 1px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-pdf-scrub:disabled { cursor: default; opacity: .5; }
 
 .kbr-pdf-stage {
   flex: 1; min-height: 0; overflow: auto; padding: 12px 10px 28px;
@@ -3249,7 +3281,7 @@ function ZoteroImportWizard(props) {
   kbrUseEffect(() => {
     const opener = typeof document === 'undefined' ? null : document.activeElement;
     const node = dialogRef.current;
-    if (node) {
+    if (node && typeof node.querySelector === 'function') {
       // 优先把焦点放到正文第一个控件（路径输入框），而不是右上角关闭按钮。
       const first = node.querySelector('.kbr-wiz-body')
         ?.querySelector('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])')
@@ -3269,7 +3301,7 @@ function ZoteroImportWizard(props) {
     }
     if (event.key !== 'Tab') return;
     const node = dialogRef.current;
-    if (!node) return;
+    if (!node || typeof node.querySelectorAll !== 'function') return;
     const focusable = Array.from(node.querySelectorAll(
       'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
     )).filter((el) => el.offsetParent !== null);
@@ -3476,7 +3508,7 @@ function ZoteroImportWizard(props) {
   // 步骤切换时把焦点移进当前步骤，避免焦点留在上一步已移除的按钮上。
   kbrUseEffect(() => {
     const node = dialogRef.current;
-    if (!node) return;
+    if (!node || typeof node.querySelector !== 'function') return;
     const body = node.querySelector('.kbr-wiz-body');
     const target = body?.querySelector('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])');
     if (target) {
@@ -7782,6 +7814,34 @@ function writeGlobalReaderPrefs(prefs) {
   writeStorageValue(READER_GLOBAL_PREFS_KEY, JSON.stringify(prefs || {}));
 }
 
+// 精确续读位置：页内滚动比例也记下来，重新打开时不会永远回到页首。
+const READER_POSITION_PREFIX = READER_PREFS_PREFIX + 'pos:';
+
+function readReaderPosition(id) {
+  try {
+    const raw = readStorageValue(READER_POSITION_PREFIX + id, READER_POSITION_PREFIX + id);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const rawPage = Number(parsed.page);
+    if (!Number.isFinite(rawPage) || rawPage < 1) return null;
+    const page = Math.floor(rawPage);
+    const ratioY = Number(parsed.ratioY);
+    const ratioX = Number(parsed.ratioX);
+    return {
+      page,
+      ratioY: Number.isFinite(ratioY) ? Math.max(0, Math.min(1, ratioY)) : 0,
+      ratioX: Number.isFinite(ratioX) ? Math.max(0, Math.min(1, ratioX)) : 0,
+      single: Boolean(parsed.single), // 单页模式的 ratio 是 stage 滚动比，不是页内比
+      at: Number(parsed.at) || 0,
+    };
+  } catch { return null; }
+}
+
+function writeReaderPosition(id, position) {
+  if (!id || !position) return;
+  writeStorageValue(READER_POSITION_PREFIX + id, JSON.stringify(position));
+}
+
 function mergeReaderPrefs(globalPrefs, localPrefs) {
   const global = globalPrefs && typeof globalPrefs === 'object' ? globalPrefs : {};
   const local = localPrefs && typeof localPrefs === 'object' ? localPrefs : {};
@@ -7976,7 +8036,7 @@ function PdfPageInput({ t, page, pageCount, pageLabels, onGoto }) {
  */
 function PdfToolbar(props) {
   const {
-    t, page, pageCount, pageLabels, zoomLabel, scrollMode, dark, rotation, focusMode,
+    t, page, pageCount, pageLabels, zoomLabel, zoomMode, scrollMode, dark, rotation, focusMode,
     tocOpen, findOpen, thumbsOpen, bookmarksOpen, bookmarkCount, relatedOpen,
     drawerOpen, annotCount, hasPdf, read, starred,
     onGoto, onZoomIn, onZoomOut, onToggleToc, onToggleFind, onToggleDrawer,
@@ -8017,6 +8077,9 @@ function PdfToolbar(props) {
       h(KbrIconButton, { icon: 'minus', label: t('zoomOut'), onClick: onZoomOut }),
       h('span', { className: 'kbr-zoomlabel' }, zoomLabel + '%'),
       h(KbrIconButton, { icon: 'plus', label: t('zoomIn'), onClick: onZoomIn }),
+      // 「适合宽度」是连续滚动下最常用的阅读宽度，放工具栏别只藏进 ···。
+      h('span', { className: 'kbr-pdf-fitwrap' },
+        h(KbrIconButton, { icon: 'fit', label: t('zoomFit'), active: zoomMode === 'fit-width', onClick: onFitWidth })),
       h('span', { className: 'kbr-tool-sep' }),
       h(KbrIconButton, { icon: 'search', label: t('findInPage'), active: findOpen, onClick: onToggleFind }),
       h('span', { className: 'kbr-pdf-iconwrap' },
@@ -8046,8 +8109,20 @@ function PdfToolbar(props) {
             menuItem('related', 'link', t('relatedTitle'), onToggleRelated, relatedOpen),
             hasPdf ? menuItem('external', 'external', t('openPdf'), onOpenPdf) : null)
           : null)),
-    h('div', { className: 'kbr-pdf-progress', 'aria-hidden': 'true' },
-      h('span', { style: { width: progress + '%' } })));
+    // 页进度条同时是拖动条：长 PDF 不用一页页点箭头，直接拖到任意位置。
+    h('input', {
+      className: 'kbr-pdf-scrub',
+      type: 'range',
+      min: 1,
+      max: Math.max(1, pageCount || 1),
+      step: 1,
+      value: Math.min(Math.max(1, page), Math.max(1, pageCount || 1)),
+      disabled: !pageCount,
+      'aria-label': t('pageJump'),
+      title: t('pageJump') + ' ' + page + (pageCount ? '/' + pageCount : ''),
+      style: { '--kbr-pdf-progress': progress + '%' },
+      onChange: (event) => onGoto(Number(event.target.value)),
+    }));
 }
 
 /**
@@ -8296,6 +8371,11 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   const firstGeometry = kbrUseRef(true);
   const lastPointerRef = kbrUseRef(null);
   const pendingScrollPageRef = kbrUseRef(0);
+  // 打开/换篇时待恢复的页内锚点；读进度只存页码，页内比例存在 localStorage。
+  const pendingResumeAnchorRef = kbrUseRef(null);
+  const pendingSingleRatioRef = kbrUseRef(null);
+  const positionSaveTimerRef = kbrUseRef(0);
+  const savePositionRef = kbrUseRef(null);
   const stageBox = useElementBox(stageRef, detail && docState.status === 'ready' ? 1 : 0);
 
   const notify = kbrUseCallback((message) => {
@@ -8536,24 +8616,50 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
       const target = Math.max(1, Number(initialPage));
       // 单页模式直接渲染目标页，不需要 scrollToPage；留下 pending 会在
       // 后来切到连续滚动时把读者拽回这个旧页码。
-      if (scrollMode) pendingScrollPageRef.current = target;
+      const local = readReaderPosition(id);
+      const localMatch = local && Number(local.page) === target ? local : null;
+      if (scrollMode) {
+        pendingScrollPageRef.current = target;
+        // 清单里点「读到第 N 页」时，如果本地还有这一页的页内位置，一并恢复。
+        pendingResumeAnchorRef.current = localMatch && !localMatch.single ? localMatch : null;
+      } else if (localMatch && localMatch.single) {
+        pendingSingleRatioRef.current = localMatch.ratioY || 0;
+      }
       setPage(target);
       return undefined;
     }
     let alive = true;
     Promise.resolve()
       .then(() => faceRef.current?.getProgress?.())
+      .catch(() => null)
       .then((map) => {
+        if (!alive) return;
+        // Host 进度只到页；本地位置还有页内比例。两者页码不一致时以 Host 为准。
         const saved = Number(map?.[id]?.page);
-        if (!alive || !Number.isFinite(saved) || saved < 2) return;
+        const local = readReaderPosition(id);
+        const target = Number.isFinite(saved) && saved >= 2
+          ? saved
+          : (local && Number(local.page) >= 2 ? Number(local.page) : 0);
         const total = pageCount || 0;
-        if (total && saved > total) return;
-        // 续读只在页码变的时候滚动；等 doc/pageCount ready 后由下面的 effect 落位。
-        if (scrollMode) pendingScrollPageRef.current = saved;
-        setPage(saved);
-        notify(t('resumed') + saved + t('resumedEnd'));
-      })
-      .catch(() => {});
+        if (target) {
+          if (total && target > total) return;
+          const localMatch = local && Number(local.page) === target ? local : null;
+          if (scrollMode) {
+            pendingScrollPageRef.current = target;
+            pendingResumeAnchorRef.current = localMatch && !localMatch.single ? localMatch : null;
+          } else if (localMatch && localMatch.single) {
+            pendingSingleRatioRef.current = localMatch.ratioY || 0;
+          }
+          setPage(target);
+          notify(t('resumed') + target + t('resumedEnd'));
+          return;
+        }
+        // 只读到第 1 页时 Host 没有进度，但本地可能存了页内位置：照样滚回去。
+        if (local && Number(local.page) === 1 && scrollMode && !local.single) {
+          pendingScrollPageRef.current = 1;
+          pendingResumeAnchorRef.current = local;
+        }
+      });
     return () => { alive = false; };
   }, [detail, id, initialPage, face, notify, t]);
 
@@ -8565,6 +8671,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   kbrUseEffect(() => {
     if (!detail) return undefined;
     writeLocalProgress(id, page);
+    scheduleSavePosition();
     const timer = setTimeout(() => {
       Promise.resolve().then(() => faceRef.current?.setProgress?.(id, page)).catch(() => {});
     }, 700);
@@ -8683,15 +8790,76 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     );
   }, [measurePageTops]);
 
-  const scrollToPage = kbrUseCallback((target) => {
+  const saveReadingPosition = kbrUseCallback(() => {
+    if (!detail || docState.status !== 'ready') return;
+    const node = stageRef.current;
+    if (!node) return;
+    if (scrollMode) {
+      const anchor = captureAnchorAt();
+      if (anchor && anchor.page) {
+        writeReaderPosition(id, {
+          page: anchor.page,
+          ratioY: Math.max(0, Math.min(1, anchor.ratioY)),
+          ratioX: Math.max(0, Math.min(1, anchor.ratioX)),
+          at: Date.now(),
+        });
+      }
+      return;
+    }
+    // 单页模式没有连续页坐标，按 stage 滚动比例记个大概位置即可。
+    const maxScroll = Math.max(0, node.scrollHeight - node.clientHeight);
+    writeReaderPosition(id, {
+      page: Number(pageRef.current) || 1,
+      ratioY: maxScroll > 0 ? Math.max(0, Math.min(1, node.scrollTop / maxScroll)) : 0,
+      ratioX: 0,
+      at: Date.now(),
+      single: true,
+    });
+  }, [captureAnchorAt, detail, docState.status, id, scrollMode]);
+  savePositionRef.current = saveReadingPosition;
+
+  const scheduleSavePosition = () => {
+    if (positionSaveTimerRef.current) return;
+    positionSaveTimerRef.current = setTimeout(() => {
+      positionSaveTimerRef.current = 0;
+      savePositionRef.current?.();
+    }, 450);
+  };
+
+  kbrUseEffect(() => () => {
+    if (positionSaveTimerRef.current) clearTimeout(positionSaveTimerRef.current);
+    savePositionRef.current?.();
+  }, []);
+
+  kbrUseEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return undefined;
+    const onHide = () => savePositionRef.current?.();
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onHide);
+    };
+  }, []);
+
+  const scrollToPage = kbrUseCallback((target, anchor) => {
     const node = stageRef.current;
     if (!node) return;
     if (!scrollMode) { node.scrollTop = 0; node.scrollLeft = 0; return; }
     const positions = pageTopsRef.current.length ? pageTopsRef.current : measurePageTops();
     const entry = positions.find((item) => Number(item.page) === Number(target));
     if (!entry) { node.scrollTop = 0; return; }
-    node.scrollTop = Math.max(0, entry.top - 8);
-    node.scrollLeft = 0;
+    // 普通跳页对齐页顶；恢复阅读位置时把视口中心放回同一页内比例。
+    const ratioY = Number(anchor?.ratioY);
+    const ratioX = Number(anchor?.ratioX);
+    const top = Number.isFinite(ratioY)
+      ? entry.top + ratioY * entry.height - node.clientHeight / 2
+      : entry.top - 8;
+    const left = Number.isFinite(ratioX)
+      ? entry.left + ratioX * entry.width - node.clientWidth / 2
+      : 0;
+    node.scrollTop = Math.max(0, Math.min(node.scrollHeight - node.clientHeight, top));
+    node.scrollLeft = Math.max(0, Math.min(node.scrollWidth - node.clientWidth, left));
   }, [scrollMode, measurePageTops]);
 
   /** 连续模式下的键盘滚动：不依赖 stage 有没有焦点。 */
@@ -8773,9 +8941,26 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     const pending = pendingScrollPageRef.current;
     if (!pending) return undefined;
     pendingScrollPageRef.current = 0;
-    const raf = requestAnimationFrame(() => scrollToPage(pending));
+    const anchor = pendingResumeAnchorRef.current;
+    pendingResumeAnchorRef.current = null;
+    const raf = requestAnimationFrame(() => scrollToPage(pending, anchor));
     return () => cancelAnimationFrame(raf);
   }, [scrollMode, docState.status, pageCount, page, scrollToPage]);
+
+  // 单页模式恢复页内滚动比例（连续模式走上面的 page anchor）。
+  kbrUseEffect(() => {
+    if (scrollMode || docState.status !== 'ready') return undefined;
+    const ratio = pendingSingleRatioRef.current;
+    if (ratio === null || !Number.isFinite(ratio)) return undefined;
+    pendingSingleRatioRef.current = null;
+    const raf = requestAnimationFrame(() => {
+      const node = stageRef.current;
+      if (!node) return;
+      const maxScroll = Math.max(0, node.scrollHeight - node.clientHeight);
+      node.scrollTop = Math.max(0, Math.min(maxScroll, ratio * maxScroll));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [scrollMode, docState.status, page]);
 
   // tab 参数里的页码变了（同一篇被再次打开/点引用跳页）：在组件内跳，
   // 不再靠 ReaderBody 的 key 变化把整棵树卸载重建。
@@ -8789,6 +8974,8 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   }, [initialPage, goto]);
 
   const onStageScroll = () => {
+    // 滚动时防抖记录页内位置；卸载时再用 savePositionRef 兜底一次。
+    scheduleSavePosition();
     // 只收起浮层，不动选区：拖选到边缘时浏览器会自动滚动，清掉选区会让
     // 「选到一半突然没了」。
     if (anchor) setAnchor(null);
@@ -9516,6 +9703,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
       pageCount,
       pageLabels,
       zoomLabel,
+      zoomMode,
       dark,
       rotation,
       scrollMode,
@@ -9762,6 +9950,14 @@ function _mergeReaderPrefsForTest(globalPrefs, localPrefs) {
 
 function _readGlobalReaderPrefsForTest() {
   return readGlobalReaderPrefs();
+}
+
+function _readReaderPositionForTest(id) {
+  return readReaderPosition(id);
+}
+
+function _writeReaderPositionForTest(id, position) {
+  return writeReaderPosition(id, position);
 }
 
 function _writeGlobalReaderPrefsForTest(prefs) {

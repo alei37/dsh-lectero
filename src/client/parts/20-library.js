@@ -801,7 +801,7 @@ function ZoteroImportWizard(props) {
   kbrUseEffect(() => {
     const opener = typeof document === 'undefined' ? null : document.activeElement;
     const node = dialogRef.current;
-    if (node) {
+    if (node && typeof node.querySelector === 'function') {
       // 优先把焦点放到正文第一个控件（路径输入框），而不是右上角关闭按钮。
       const first = node.querySelector('.kbr-wiz-body')
         ?.querySelector('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])')
@@ -821,7 +821,7 @@ function ZoteroImportWizard(props) {
     }
     if (event.key !== 'Tab') return;
     const node = dialogRef.current;
-    if (!node) return;
+    if (!node || typeof node.querySelectorAll !== 'function') return;
     const focusable = Array.from(node.querySelectorAll(
       'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
     )).filter((el) => el.offsetParent !== null);
@@ -1028,7 +1028,7 @@ function ZoteroImportWizard(props) {
   // 步骤切换时把焦点移进当前步骤，避免焦点留在上一步已移除的按钮上。
   kbrUseEffect(() => {
     const node = dialogRef.current;
-    if (!node) return;
+    if (!node || typeof node.querySelector !== 'function') return;
     const body = node.querySelector('.kbr-wiz-body');
     const target = body?.querySelector('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])');
     if (target) {

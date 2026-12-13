@@ -62,6 +62,8 @@ const scrollTarget = context._scrollTargetForAnchorForTest;
 const mergePrefs = context._mergeReaderPrefsForTest;
 const readGlobalPrefs = context._readGlobalReaderPrefsForTest;
 const writeGlobalPrefs = context._writeGlobalReaderPrefsForTest;
+const readPosition = context._readReaderPositionForTest;
+const writePosition = context._writeReaderPositionForTest;
 const readBookmarks = context.readBookmarks;
 const writeBookmarks = context.writeBookmarks;
 assert.equal(typeof search, 'function', 'search helper missing');
@@ -137,6 +139,16 @@ writeGlobalPrefs({ scrollMode: false, zoomPct: 125 });
 const globalRoundTrip = readGlobalPrefs();
 assert.equal(globalRoundTrip.scrollMode, false);
 assert.equal(globalRoundTrip.zoomPct, 125);
+
+// 页内续读位置：页码非法返回 null，比例夹到 0..1，取整页。
+writePosition('p1', { page: 3.8, ratioY: 1.4, ratioX: -0.2, at: 7 });
+const pos = readPosition('p1');
+assert.equal(pos.page, 3);
+assert.equal(pos.ratioY, 1);
+assert.equal(pos.ratioX, 0);
+assert.equal(readPosition('missing'), null);
+store.set('dsh-lectero:reader:pos:bad', JSON.stringify({ page: 0, ratioY: 0.5 }));
+assert.equal(readPosition('bad'), null);
 
 writeBookmarks('p1', [
   { page: 3, label: 'methods', createdAt: 2 },
