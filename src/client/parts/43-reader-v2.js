@@ -812,7 +812,18 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     Promise.resolve()
       .then(() => faceRef.current?.loadGuide?.(id))
       .then((data) => { if (alive) setGuide({ ...(data || {}), loading: false }); })
-      .catch(() => { if (alive) setGuide({ card: null, related: [], loading: false, failed: true }); });
+      .catch((err) => {
+      if (!alive) return;
+      // 失败原因要原样带出去：以前这里把所有失败都说成「未配置默认模型」，
+      // 结果凭据缺失、超时、限流全被同一句话盖住，排障时只能猜。
+      setGuide({
+        card: null,
+        related: [],
+        loading: false,
+        failed: true,
+        error: { code: err?.code || '', message: err?.message || String(err || '') },
+      });
+    });
     loadTranslations();
     loadNotes();
     loadAnnotations();

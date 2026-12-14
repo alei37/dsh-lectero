@@ -113,7 +113,8 @@ const MESSAGES = {
     showMore: '显示更多', shownOf: '已显示 ',
     emptyTitle: '这里还没有内容', emptyHint: '在中间会话里让我帮你挑一篇，或直接搜索标题。',
     drawerEmpty: '划词翻译后点「钉住」会留在这里。', closeDrawer: '收起',
-    guideNoAi: '未配置默认模型，暂时无法生成带读。', guideCached: '已缓存',
+    guideNoAi: '默认模型不可用（未配置或凭据缺失），暂时无法生成带读。请在 DSH「设置 → 模型」里确认默认模型与 API Key。', guideCached: '已缓存',
+    guideFailed: '带读生成失败', guideRetry: '重试',
     pageOfTotal: '共 ', pages: ' 页', openPdf: '原 PDF', copiedToast: '已复制到剪贴板',
     pinToast: '已钉到译文', writebackToast: '已追加到笔记', readToast: '已标记已读',
     unreadToast: '已标记未读', loadingPapers: '正在扫描文献库…', chars: ' 字',
@@ -282,7 +283,8 @@ const MESSAGES = {
     showMore: 'Show more', shownOf: 'Showing ',
     emptyTitle: 'Nothing here yet', emptyHint: 'Ask me in the chat to pick a paper, or search a title.',
     drawerEmpty: 'Translate a selection and hit Pin to keep it here.', closeDrawer: 'Collapse',
-    guideNoAi: 'No default model configured; cannot generate a guide.', guideCached: 'cached',
+    guideNoAi: 'The default model is unavailable (not configured or missing credentials). Check DSH Settings → Models.', guideCached: 'cached',
+    guideFailed: 'Guide generation failed', guideRetry: 'Retry',
     pageOfTotal: '', pages: ' pages', openPdf: 'PDF', copiedToast: 'Copied to clipboard',
     pinToast: 'Pinned to translations', writebackToast: 'Appended to note', readToast: 'Marked as read',
     unreadToast: 'Marked as unread', loadingPapers: 'Scanning the knowledge base…', chars: ' chars',
@@ -991,6 +993,15 @@ const CSS_CHUNKS = [`
 .kbr-findhit-n { flex: 0 0 auto; font-size: var(--kbr-fs-xs); color: var(--kbr-fg3); font-variant-numeric: tabular-nums; }
 
 
+.kbr-guide-error {
+  display: flex; flex-direction: column; gap: 4px; padding: 6px 8px;
+  border: 1px solid var(--dsh-danger, #d0453b); border-radius: 6px;
+  background: color-mix(in srgb, var(--dsh-danger, #d0453b) 8%, transparent);
+}
+.kbr-guide-error-t { font-size: 12px; font-weight: 600; color: var(--dsh-danger, #d0453b); }
+.kbr-guide-error-msg { font-size: 11px; line-height: 1.45; opacity: .85; word-break: break-word; }
+.kbr-guide-error-code { font-size: 10px; opacity: .5; font-family: monospace; }
+.kbr-guide-error .kbr-btn { align-self: flex-start; margin-top: 2px; }
 .kbr-guide {
   flex: 0 0 auto; background: var(--kbr-surface);
   border-bottom: 1px solid var(--kbr-line-soft);

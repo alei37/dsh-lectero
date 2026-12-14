@@ -63,6 +63,8 @@ const INTERNALS = `
         scale: SCALE,
         // 侧栏只注册一个 body 了，测试与预览脚本需要直接取到各个面板。
         panels: { LibraryPanel, WorkspacePanel, ReviewPanel, ReaderBody },
+        // 带读卡单独导出：失败态要能在渲染冒烟里直接挂载（依赖阅读器整体太重）。
+        guideCard: GuideCard,
         bus: kbrBus,
         // PDF 阅读器的纯 UI 组件：渲染冒烟测试直接挂载，不必造 PDF 引擎。
         pdf: { PdfToolbar, PdfSelectionBubble },

@@ -143,7 +143,8 @@ const MESSAGES = {
     showMore: '显示更多', shownOf: '已显示 ',
     emptyTitle: '这里还没有内容', emptyHint: '在中间会话里让我帮你挑一篇，或直接搜索标题。',
     drawerEmpty: '划词翻译后点「钉住」会留在这里。', closeDrawer: '收起',
-    guideNoAi: '未配置默认模型，暂时无法生成带读。', guideCached: '已缓存',
+    guideNoAi: '默认模型不可用（未配置或凭据缺失），暂时无法生成带读。请在 DSH「设置 → 模型」里确认默认模型与 API Key。', guideCached: '已缓存',
+    guideFailed: '带读生成失败', guideRetry: '重试',
     pageOfTotal: '共 ', pages: ' 页', openPdf: '原 PDF', copiedToast: '已复制到剪贴板',
     pinToast: '已钉到译文', writebackToast: '已追加到笔记', readToast: '已标记已读',
     unreadToast: '已标记未读', loadingPapers: '正在扫描文献库…', chars: ' 字',
@@ -312,7 +313,8 @@ const MESSAGES = {
     showMore: 'Show more', shownOf: 'Showing ',
     emptyTitle: 'Nothing here yet', emptyHint: 'Ask me in the chat to pick a paper, or search a title.',
     drawerEmpty: 'Translate a selection and hit Pin to keep it here.', closeDrawer: 'Collapse',
-    guideNoAi: 'No default model configured; cannot generate a guide.', guideCached: 'cached',
+    guideNoAi: 'The default model is unavailable (not configured or missing credentials). Check DSH Settings → Models.', guideCached: 'cached',
+    guideFailed: 'Guide generation failed', guideRetry: 'Retry',
     pageOfTotal: '', pages: ' pages', openPdf: 'PDF', copiedToast: 'Copied to clipboard',
     pinToast: 'Pinned to translations', writebackToast: 'Appended to note', readToast: 'Marked as read',
     unreadToast: 'Marked as unread', loadingPapers: 'Scanning the knowledge base…', chars: ' chars',
@@ -1021,6 +1023,15 @@ const CSS_CHUNKS = [`
 .kbr-findhit-n { flex: 0 0 auto; font-size: var(--kbr-fs-xs); color: var(--kbr-fg3); font-variant-numeric: tabular-nums; }
 
 
+.kbr-guide-error {
+  display: flex; flex-direction: column; gap: 4px; padding: 6px 8px;
+  border: 1px solid var(--dsh-danger, #d0453b); border-radius: 6px;
+  background: color-mix(in srgb, var(--dsh-danger, #d0453b) 8%, transparent);
+}
+.kbr-guide-error-t { font-size: 12px; font-weight: 600; color: var(--dsh-danger, #d0453b); }
+.kbr-guide-error-msg { font-size: 11px; line-height: 1.45; opacity: .85; word-break: break-word; }
+.kbr-guide-error-code { font-size: 10px; opacity: .5; font-family: monospace; }
+.kbr-guide-error .kbr-btn { align-self: flex-start; margin-top: 2px; }
 .kbr-guide {
   flex: 0 0 auto; background: var(--kbr-surface);
   border-bottom: 1px solid var(--kbr-line-soft);
@@ -4694,8 +4705,32 @@ function GuideCard({ t, id, guide, guideLoading, generateGuide, openPaper }) {
             h('div', { className: 'kbr-fact-k' }, t(labelKey)),
             h('div', { className: 'kbr-fact-v' }, String(value)));
         }).filter(Boolean))
-      : h('div', { className: 'kbr-fact-v kbr-fact-empty' },
-        guide?.failed && !guide?.aiAvailable ? t('guideNoAi') : t('guideEmpty')));
+      : (guide?.failed
+        ? h('div', { className: 'kbr-guide-error' },
+          h('div', { className: 'kbr-guide-error-t' }, t('guideFailed')),
+          guide?.error?.message
+            ? h('div', { className: 'kbr-guide-error-msg' }, String(guide.error.message))
+            : null,
+          guide?.error?.code
+            ? h('div', { className: 'kbr-guide-error-code' }, String(guide.error.code))
+            : null,
+          h(KbrButton, {
+            size: 'sm', icon: 'refresh', variant: 'ghost',
+            onClick: () => generateGuide(id, hasCard),
+          }, t('guideRetry')))
+        : h('div', { className: 'kbr-fact-v kbr-fact-empty' },
+          !guide?.aiAvailable && guide
+            ? [
+              h('div', { key: 'noai' }, t('guideNoAi')),
+              guide?.reason?.lastError?.message
+                ? h('div', { key: 'why', className: 'kbr-guide-error-msg' }, String(guide.reason.lastError.message))
+                : null,
+              guide?.reason?.provider
+                ? h('div', { key: 'route', className: 'kbr-guide-error-code' },
+                  `${guide.reason.provider}/${guide.reason.model || '?'}`)
+                : null,
+            ]
+            : t('guideEmpty'))));
 
   const relatedBlock = related.length === 0 ? null : h('div', { className: 'kbr-related' },
     h('div', { className: 'kbr-related-label' }, t('guideRelated')),
@@ -6315,7 +6350,18 @@ function LegacyReaderPanel({ t, id, initialPage, face, fallbackNote }) {
     Promise.resolve()
       .then(() => face.loadGuide(id))
       .then((data) => { if (alive) setGuide({ ...(data || {}), loading: false }); })
-      .catch(() => { if (alive) setGuide({ card: null, related: [], loading: false, failed: true }); });
+      .catch((err) => {
+      if (!alive) return;
+      // 失败原因要原样带出去：以前这里把所有失败都说成「未配置默认模型」，
+      // 结果凭据缺失、超时、限流全被同一句话盖住，排障时只能猜。
+      setGuide({
+        card: null,
+        related: [],
+        loading: false,
+        failed: true,
+        error: { code: err?.code || '', message: err?.message || String(err || '') },
+      });
+    });
     return () => { alive = false; };
   }, [id, face, loadTranslations, loadNotes, loadAnnotations, t]);
 
@@ -9098,7 +9144,18 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     Promise.resolve()
       .then(() => faceRef.current?.loadGuide?.(id))
       .then((data) => { if (alive) setGuide({ ...(data || {}), loading: false }); })
-      .catch(() => { if (alive) setGuide({ card: null, related: [], loading: false, failed: true }); });
+      .catch((err) => {
+      if (!alive) return;
+      // 失败原因要原样带出去：以前这里把所有失败都说成「未配置默认模型」，
+      // 结果凭据缺失、超时、限流全被同一句话盖住，排障时只能猜。
+      setGuide({
+        card: null,
+        related: [],
+        loading: false,
+        failed: true,
+        error: { code: err?.code || '', message: err?.message || String(err || '') },
+      });
+    });
     loadTranslations();
     loadNotes();
     loadAnnotations();
@@ -10974,6 +11031,8 @@ function buildRegistration() {
         scale: SCALE,
         // 侧栏只注册一个 body 了，测试与预览脚本需要直接取到各个面板。
         panels: { LibraryPanel, WorkspacePanel, ReviewPanel, ReaderBody },
+        // 带读卡单独导出：失败态要能在渲染冒烟里直接挂载（依赖阅读器整体太重）。
+        guideCard: GuideCard,
         bus: kbrBus,
         // PDF 阅读器的纯 UI 组件：渲染冒烟测试直接挂载，不必造 PDF 引擎。
         pdf: { PdfToolbar, PdfSelectionBubble },

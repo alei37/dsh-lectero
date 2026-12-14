@@ -48,8 +48,32 @@ function GuideCard({ t, id, guide, guideLoading, generateGuide, openPaper }) {
             h('div', { className: 'kbr-fact-k' }, t(labelKey)),
             h('div', { className: 'kbr-fact-v' }, String(value)));
         }).filter(Boolean))
-      : h('div', { className: 'kbr-fact-v kbr-fact-empty' },
-        guide?.failed && !guide?.aiAvailable ? t('guideNoAi') : t('guideEmpty')));
+      : (guide?.failed
+        ? h('div', { className: 'kbr-guide-error' },
+          h('div', { className: 'kbr-guide-error-t' }, t('guideFailed')),
+          guide?.error?.message
+            ? h('div', { className: 'kbr-guide-error-msg' }, String(guide.error.message))
+            : null,
+          guide?.error?.code
+            ? h('div', { className: 'kbr-guide-error-code' }, String(guide.error.code))
+            : null,
+          h(KbrButton, {
+            size: 'sm', icon: 'refresh', variant: 'ghost',
+            onClick: () => generateGuide(id, hasCard),
+          }, t('guideRetry')))
+        : h('div', { className: 'kbr-fact-v kbr-fact-empty' },
+          !guide?.aiAvailable && guide
+            ? [
+              h('div', { key: 'noai' }, t('guideNoAi')),
+              guide?.reason?.lastError?.message
+                ? h('div', { key: 'why', className: 'kbr-guide-error-msg' }, String(guide.reason.lastError.message))
+                : null,
+              guide?.reason?.provider
+                ? h('div', { key: 'route', className: 'kbr-guide-error-code' },
+                  `${guide.reason.provider}/${guide.reason.model || '?'}`)
+                : null,
+            ]
+            : t('guideEmpty'))));
 
   const relatedBlock = related.length === 0 ? null : h('div', { className: 'kbr-related' },
     h('div', { className: 'kbr-related-label' }, t('guideRelated')),

@@ -842,6 +842,33 @@ assert.ok(html.includes('用 δ18O'), 'guide method text missing after expanding
 const facts = findByClass('kbr-fact');
 assert.equal(facts.length, 4, 'guide should show 4 fact rows');
 assert.ok(html.includes('kbr-chips'), 'related chips missing');
+
+// 带读失败必须说清「为什么失败」：以前任何失败都显示成「未配置默认模型」，
+// 凭据缺失/超时/限流全被同一句话盖住。直接挂载 GuideCard，桩一个失败态。
+hostNodes.length = 0;
+const GuideCard = window.__dshLecteroInternals.guideCard;
+html = await render(createElement(GuideCard, {
+  t,
+  id: 'p-new',
+  guide: {
+    failed: true,
+    aiAvailable: false,
+    error: { code: 'ai_unavailable', message: 'default route has no credential for ALIYUN_API_KEY' },
+  },
+  guideLoading: false,
+  generateGuide: () => calls.push(['generateGuide']),
+  openPaper: () => {},
+}));
+findByClass('kbr-guide-head')[0].props.onClick();
+html = await update();
+assert.ok(html.includes('带读生成失败'), 'failed guide must show a failure heading');
+assert.ok(html.includes('ALIYUN_API_KEY'), 'failed guide must surface the real reason');
+assert.ok(html.includes('ai_unavailable'), 'failed guide must surface the error code');
+assert.ok(html.includes('重试'), 'failed guide must offer a retry');
+
+// 回到完整阅读器，继续验证底部抽屉。
+hostNodes.length = 0;
+html = await render(createElement(ReaderBody, { t, useTabInfo: tabInfo, ...makeFace() }));
 assert.ok(html.includes('kbr-drawer'), 'translation drawer missing');
 assert.ok(html.includes('kbr-drawer-count'), 'drawer should show pinned count');
 

@@ -201,7 +201,37 @@ const MODEL = { currentSelection: () => ({ provider: 'deepseek', model: 'deepsee
     (error) => error instanceof AiError && error.code === 'AI_FAILED');
 }
 
-// ── 7. 无默认模型 / 无 llm：降级而不是崩 ───────────────────────────────────
+// ── 7. 诊断信息：失败原因必须能带出去 ─────────────────────────────────────
+// 「未配置默认模型」曾把所有失败都盖住。diagnostics() 要能区分：没注入 stream /
+// 没默认模型 / 调用失败，并保留最后一条原因给 /health 与 /guide。
+{
+  const noLlm = createAi({ agentDefaultModel: MODEL });
+  const d1 = noLlm.diagnostics();
+  assert.equal(d1.available, false);
+  assert.equal(d1.stream, false, 'no llm -> stream must be false, not undefined');
+
+  const noModel = createAi({ llm: makeLlm(chunks('x')), agentDefaultModel: undefined });
+  await assert.rejects(noModel.translate('x'));
+  const d2 = noModel.diagnostics();
+  assert.equal(d2.available, false);
+  assert.equal(d2.lastError.code, 'AI_NO_MODEL');
+
+  const credentialError = new Error('no credential for route');
+  credentialError.code = 'MISSING_CREDENTIAL';
+  const failing = createAi({
+    llm: makeLlm(credentialError),
+    agentDefaultModel: MODEL,
+  });
+  await assert.rejects(failing.guide({ title: 'T', summary: '', pages: [], related: [] }));
+  const d3 = failing.diagnostics();
+  assert.equal(d3.available, true, 'route is structurally usable even when the call fails');
+  assert.equal(d3.provider, 'deepseek');
+  assert.equal(d3.model, 'deepseek-chat');
+  assert.ok(d3.lastError && d3.lastError.message.includes('no credential'), 'last failure must be retained');
+  assert.equal(d3.lastError.provider, 'deepseek');
+}
+
+// ── 8. 无默认模型 / 无 llm：降级而不是崩 ───────────────────────────────────
 {
   for (const agentDefaultModel of [
     undefined,

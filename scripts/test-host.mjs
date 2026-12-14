@@ -206,6 +206,10 @@ async function main() {
   const ai = {
     available: () => false,
     modelLabel: () => null,
+    diagnostics: () => ({
+      available: false, stream: true, provider: 'test', model: 'test-model',
+      reasoningEffort: '', lastError: { code: 'AI_NO_MODEL', message: '默认模型未配置或 provider/model 为空' },
+    }),
     translate: async () => { throw new Error('no ai'); },
     guide: async () => { throw new Error('no ai'); },
   };

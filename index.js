@@ -77,6 +77,9 @@ export function apply(ctx, config = {}) {
   const ai = {
     available: () => Boolean(aiRef.current?.available?.()),
     modelLabel: () => aiRef.current?.modelLabel?.() || null,
+    // 排障用：为什么不可用（没注入 / 没默认模型 / 上一次调用失败）。
+    diagnostics: () => (aiRef.current?.diagnostics?.()
+      || { available: false, stream: false, provider: '', model: '', reasoningEffort: '', lastError: { code: 'AI_NOT_INJECTED', message: 'llm/agentDefaultModel 未注入（Host 启动时服务尚未就绪）' } }),
     translate: (...args) => {
       if (!aiRef.current) throw new Error('AI 尚未初始化');
       return aiRef.current.translate(...args);
