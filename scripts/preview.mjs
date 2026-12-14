@@ -347,6 +347,16 @@ function makeReviewFace() {
     addNote: async (payload) => ({ id: 'n-new', ...payload }),
     updateNote: async (id, patch) => ({ id, text: patch.text, tags: [] }),
     deleteNote: async (id) => ({ id, deleted: true }),
+    health: async () => ({
+      status: 'ok',
+      kbPath: '/home/ljl/dsh/knowledge_base',
+      paperCount: 1586,
+      noteCount: 1586,
+      aiAvailable: true,
+      modelLabel: 'qwen-token-plan-cn/deepseek-v4.1-flash-1017',
+      ai: { available: true, stream: true, provider: 'qwen-token-plan-cn', model: 'deepseek-v4.1-flash-1017', lastError: null },
+    }),
+    clearGuides: async () => ({ cleared: 0 }),
   };
 }
 
@@ -720,9 +730,13 @@ async function main() {
     const kids = Array.isArray(node.props.children) ? node.props.children : [node.props.children];
     return kids.filter((kid) => typeof kid === 'string').join('') === text;
   });
-  const openWizard = async (extra) => renderAt(400, libraryTree(), {
+  const openWizard = async (extra) => renderAt(400, createElement(WorkspacePanel, { t, ...makeReviewFace() }), {
     after: async ({ findByClass, update }) => {
-      const open = buttonByText(findByClass('kbr-btn'), '从 Zotero 导入');
+      const settingsTab = buttonByText(findByClass('kbr-ws-tab'), '设置');
+      if (!settingsTab) throw new Error('settings tab not found');
+      await settingsTab.props.onClick();
+      await update();
+      const open = buttonByText(findByClass('kbr-btn'), '开始迁移');
       if (!open) throw new Error('zotero import button not found');
       await open.props.onClick();
       for (let i = 0; i < 8; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -742,7 +756,12 @@ async function main() {
     const next = buttonByText(findByClass('kbr-btn'), '下一步');
     await next.props.onClick();
     await update();
-    const start = buttonByText(findByClass('kbr-btn'), '开始迁移');
+    const start = findByClass('kbr-btn')
+      .filter((node) => {
+        const kids = Array.isArray(node.props.children) ? node.props.children : [node.props.children];
+        return kids.filter((kid) => typeof kid === 'string').join('') === '开始迁移';
+      })
+      .pop();
     if (!start) throw new Error('wizard start button not found');
     await start.props.onClick();
     for (let i = 0; i < 8; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -825,6 +844,14 @@ async function main() {
 
   const workspace400 = (await renderAt(400, wsTree())).markup + '';
 
+  const settings400 = (await renderAt(400, wsTree(), {
+    after: async ({ findByClass, update }) => {
+      await wsTab(findByClass, '设置').props.onClick();
+      for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+      return update();
+    },
+  })).markup + '';
+
   fs.writeFileSync(path.join(OUT, 'body-library.html'), workspace400);
   fs.writeFileSync(path.join(OUT, 'body-reader.html'), reader400);
   fs.writeFileSync(path.join(OUT, 'body-reader-selection.html'), selection400);
@@ -844,6 +871,8 @@ async function main() {
     ['workspace-400-light', workspace400, 400, 760, 'light'],
     ['workspace-400-dark', workspace400, 400, 760, 'dark'],
     ['workspace-340-light', workspace400, 340, 760, 'light'],
+    ['settings-400-light', settings400, 400, 1240, 'light'],
+    ['settings-400-dark', settings400, 400, 1240, 'dark'],
     ['library-400-light', library400, 400, 760, 'light'],
     ['library-340-light', library400, 340, 760, 'light'],
     ['reader-400-light', reader400, 400, 760, 'light'],

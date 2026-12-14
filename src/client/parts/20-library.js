@@ -1101,14 +1101,17 @@ function LibraryPanel(props) {
   const {
     t, loadPapers, openPaper, setRead, getProgress, listShelf, toggleShelf,
     listCollections, createCollection, updateCollection, deleteCollection, assignCollections,
-    scanZotero, startZoteroImport, zoteroStatus,
+    scanZotero, startZoteroImport, zoteroStatus, onOpenSettings,
   } = props;
   const [papers, setPapers] = kbrUseState(null);
+  // 排序/分组/每页条数是设置页的默认值；打开清单时直接用，改设置后由
+  // settings-changed 事件同步，不需要重新挂载。
+  const [libraryDefaults, setLibraryDefaults] = kbrUseState(readLibrarySettings);
   // 默认隐藏 AI 答案层；开关持久化，点一下就能在清单里放出来。
   const [hideAnswers, setHideAnswers] = kbrUseState(readHideAnswers);
   const [query, setQuery] = kbrUseState('');
   const [salt, setSalt] = kbrUseState(0);
-  const [limit, setLimit] = kbrUseState(PAGE_ROWS);
+  const [limit, setLimit] = kbrUseState(libraryDefaults.pageRows);
   const [loading, setLoading] = kbrUseState(true);
   const [error, setError] = kbrUseState('');
   const [toast, setToast] = kbrUseState('');
@@ -1122,8 +1125,8 @@ function LibraryPanel(props) {
   const [tagFilter, setTagFilter] = kbrUseState([]);
   const [navOpen, setNavOpen] = kbrUseState(true);
   const [narrow, setNarrow] = kbrUseState(false);
-  const [sortBy, setSortBy] = kbrUseState('yearDesc');
-  const [groupBy, setGroupBy] = kbrUseState('year');
+  const [sortBy, setSortBy] = kbrUseState(libraryDefaults.sortBy);
+  const [groupBy, setGroupBy] = kbrUseState(libraryDefaults.groupBy);
   const [expandedRows, setExpandedRows] = kbrUseState(() => new Set());
   // 刚点开的那一行在清单里保持选中高亮，切回来知道刚才读的是哪篇。
   const [openedId, setOpenedId] = kbrUseState(kbrLastOpenedPaper);
@@ -1229,6 +1232,23 @@ function LibraryPanel(props) {
         : prev.filter((item) => item.paperId !== payload.paperId)));
     }
   }), []);
+
+  // 设置页是同一个插件里的另一个视图：它改的是默认值，清单还挂在后台，
+  // 这里把新默认值接过来；「刷新文献列表」也走同一条总线。
+  kbrUseEffect(() => kbrBus.on((kind) => {
+    if (kind === 'settings-changed') {
+      const next = readLibrarySettings();
+      setLibraryDefaults(next);
+      setHideAnswers(readHideAnswers());
+      setSortBy(next.sortBy);
+      setGroupBy(next.groupBy);
+      setLimit(next.pageRows);
+    } else if (kind === 'answer-layer-changed') {
+      setHideAnswers(readHideAnswers());
+    } else if (kind === 'library-refresh') {
+      refresh();
+    }
+  }), [refresh]);
 
 
   const all = papers || [];
@@ -1390,7 +1410,7 @@ function LibraryPanel(props) {
 
   const pickNav = (next) => {
     setNav(next);
-    setLimit(PAGE_ROWS);
+    setLimit(libraryDefaults.pageRows);
     if (narrow) setNavOpen(false);
   };
 
@@ -1602,12 +1622,14 @@ function LibraryPanel(props) {
           t, nav, collections, tagFilter, count: filtered.length,
           onHome: resetFilters, onPickFolder: pickFolder, onPickCollection: pickCollection, onPickSmart: pickSmart,
         }),
-        h(KbrButton, {
-          size: 'sm',
-          variant: 'ghost',
-          icon: 'download',
-          onClick: () => setZoteroOpen(true),
-        }, t('zoteroImport')))),
+        onOpenSettings
+          ? h('div', { className: 'kbr-lib-actions' },
+            h(KbrIconButton, {
+              icon: 'sliders',
+              label: t('settingsOpen'),
+              onClick: onOpenSettings,
+            }))
+          : null)),
     navOpen
       ? h('div', { className: 'kbr-nav' },
         h(NavSection, { title: t('navCategory'), className: 'kbr-nav-sec-smart' },
@@ -1647,15 +1669,6 @@ function LibraryPanel(props) {
         h(KbrButton, { size: 'sm', icon: 'refresh', onClick: refresh }, t('retry')))
       : null,
     h('div', { className: 'kbr-listbar' },
-      h('button', {
-        type: 'button',
-        className: 'kbr-groupbtn' + (hideAnswers ? ' on' : ''),
-        title: hideAnswers ? t('answersShowHint') : t('answersHideHint'),
-        'aria-pressed': hideAnswers,
-        onClick: toggleAnswers,
-      },
-        h(Icon, { name: hideAnswers ? 'eyeOff' : 'eye', size: 11 }),
-        h('span', null, t('answersLayer'))),
       h('select', {
         className: 'kbr-sortsel',
         value: sortBy,

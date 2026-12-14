@@ -225,6 +225,34 @@ const MESSAGES = {
     colYear: '年份', colFirstAuthor: '第一作者', colTitle: '标题', colJournal: '期刊', colType: '类型',
     colTopic: '主题', colRegion: '地区', colMethod: '方法', colDataType: '数据',
     colReliability: '可靠性', colInterpretation: '口径', colDepth: '深度', colSummary: '结论', colRelated: '关联', colRead: '已读',
+    // ——— 设置页 ———
+    settings: '设置', settingsTitle: '文献库设置',
+    settingsHint: '阅读、列表与 AI 的默认行为；偏好保存在本机浏览器，改动立即生效。',
+    settingsReading: '阅读', settingsReadingHint: '打开 PDF 时采用的全局视图。',
+    settingsZoom: '默认缩放', settingsZoomFitWidth: '适合宽度', settingsZoomFitPage: '适合整页',
+    settingsZoomCustom: '固定百分比', settingsZoomPct: '缩放百分比',
+    settingsScroll: '默认连续滚动', settingsScrollHint: '关闭后按单页翻页。',
+    settingsDark: '默认夜间模式', settingsDarkHint: '只影响 PDF 纸张，不切换应用主题。',
+    settingsTranslateTo: '划词翻译目标', settingsTranslateZh: '简体中文', settingsTranslateEn: 'English',
+    settingsLibrary: '文献列表', settingsLibraryHint: '清单打开时的默认视图。',
+    settingsHideAnswers: '隐藏 AI 答案层', settingsHideAnswersHint: 'AI 综述卡（synthesis）不混进原始文献。',
+    settingsSort: '默认排序', settingsGroup: '默认分组', settingsPageRows: '每次加载',
+    settingsPageRowsUnit: ' 篇',
+    settingsAi: 'AI 与诊断', settingsAiHint: '带读与划词翻译共用的默认模型。',
+    settingsAiStatus: '模型状态', settingsAiReady: '可用', settingsAiUnavailable: '不可用',
+    settingsAiModel: '模型', settingsAiRetry: '重新检测', settingsAiCopy: '复制诊断',
+    settingsAiCopied: '诊断已复制', settingsAiClearGuides: '清理带读缓存',
+    settingsAiClearGuidesHint: '删除已生成的带读卡片，下次打开时重新生成。',
+    settingsAiCleared: '已清理 ', settingsAiClearedUnit: ' 条带读缓存',
+    settingsData: '数据与迁移', settingsDataHint: '知识库位置、Zotero 导入与清单刷新。',
+    settingsKbPath: '知识库路径', settingsPaperCount: '论文', settingsNoteCount: '笔记',
+    settingsCopyPath: '复制路径', settingsRefresh: '刷新文献列表', settingsRefreshAction: '刷新', settingsRefreshed: '文献列表已刷新',
+    settingsZotero: '从 Zotero 迁移', settingsZoteroHint: '扫描本地 Zotero 库，把条目、PDF、集合与批注导入 Lectero。',
+    settingsZoteroOpen: '开始迁移', settingsZoteroDone: 'Zotero 迁移完成，文献列表已刷新',
+    settingsReset: '恢复默认设置', settingsResetHint: '阅读、列表与翻译偏好回到初始值；不会删除论文、笔记或标注。',
+    settingsResetConfirm: '再点一次确认', settingsResetDone: '已恢复默认设置',
+    settingsOn: '开', settingsOff: '关', settingsSaved: '已保存',
+    settingsOpen: '打开设置',
   },
   en: {
     library: 'Papers', workspace: 'Library', reader: 'Reader', today: 'Today’s paper', shuffle: 'Shuffle',
@@ -393,6 +421,34 @@ const MESSAGES = {
     colYear: 'Year', colFirstAuthor: 'First author', colTitle: 'Title', colJournal: 'Journal', colType: 'Type',
     colTopic: 'Topic', colRegion: 'Region', colMethod: 'Method', colDataType: 'Data',
     colReliability: 'Reliability', colInterpretation: 'Stance', colDepth: 'Depth', colSummary: 'Claim', colRelated: 'Links', colRead: 'Read',
+    // ——— settings page ———
+    settings: 'Settings', settingsTitle: 'Library settings',
+    settingsHint: 'Reading, list and AI defaults; saved in this browser and applied immediately.',
+    settingsReading: 'Reading', settingsReadingHint: 'The global view used when a PDF opens.',
+    settingsZoom: 'Default zoom', settingsZoomFitWidth: 'Fit width', settingsZoomFitPage: 'Fit page',
+    settingsZoomCustom: 'Fixed percentage', settingsZoomPct: 'Zoom percentage',
+    settingsScroll: 'Continuous scroll by default', settingsScrollHint: 'Turn off to page one spread at a time.',
+    settingsDark: 'Dark paper by default', settingsDarkHint: 'Only affects the PDF paper, not the app theme.',
+    settingsTranslateTo: 'Translation target', settingsTranslateZh: '简体中文', settingsTranslateEn: 'English',
+    settingsLibrary: 'Paper list', settingsLibraryHint: 'Defaults when the library opens.',
+    settingsHideAnswers: 'Hide AI answer layer', settingsHideAnswersHint: 'Keep synthesis cards out of the primary literature.',
+    settingsSort: 'Default sort', settingsGroup: 'Default grouping', settingsPageRows: 'Rows per page',
+    settingsPageRowsUnit: ' rows',
+    settingsAi: 'AI & diagnostics', settingsAiHint: 'The default model behind guides and translation.',
+    settingsAiStatus: 'Model status', settingsAiReady: 'Available', settingsAiUnavailable: 'Unavailable',
+    settingsAiModel: 'Model', settingsAiRetry: 'Check again', settingsAiCopy: 'Copy diagnostics',
+    settingsAiCopied: 'Diagnostics copied', settingsAiClearGuides: 'Clear guide cache',
+    settingsAiClearGuidesHint: 'Delete generated guide cards so the next open regenerates them.',
+    settingsAiCleared: 'Cleared ', settingsAiClearedUnit: ' cached guides',
+    settingsData: 'Data & migration', settingsDataHint: 'Knowledge-base location, Zotero import and list refresh.',
+    settingsKbPath: 'Knowledge-base path', settingsPaperCount: 'papers', settingsNoteCount: 'notes',
+    settingsCopyPath: 'Copy path', settingsRefresh: 'Refresh paper list', settingsRefreshAction: 'Refresh', settingsRefreshed: 'Paper list refreshed',
+    settingsZotero: 'Migrate from Zotero', settingsZoteroHint: 'Scan a local Zotero library and import items, PDFs, collections and annotations.',
+    settingsZoteroOpen: 'Start migration', settingsZoteroDone: 'Zotero migration finished; the paper list was refreshed',
+    settingsReset: 'Restore defaults', settingsResetHint: 'Reading, list and translation preferences return to their initial values. Papers, notes and annotations are untouched.',
+    settingsResetConfirm: 'Click again to confirm', settingsResetDone: 'Defaults restored',
+    settingsOn: 'On', settingsOff: 'Off', settingsSaved: 'Saved',
+    settingsOpen: 'Open settings',
   },
 };
 
@@ -2110,6 +2166,7 @@ const CSS_CHUNKS = [`
 .kbr-wiz-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--kbr-line-soft); }
 .kbr-emptywrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px; }
 .kbr-lib-top > .kbr-btn { margin-left: auto; flex-shrink: 0; }
+.kbr-lib-actions { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
 
 /* —— 采集视图（检索 / 待取件 / 入库）——
    与综述工作面共用 .kbr-rv-tabs，只补采集自己的三块。窄侧栏下所有行都是单行 + 省略号。 */
@@ -2172,6 +2229,100 @@ const CSS_CHUNKS = [`
   .kbr-wiz-step em { display: none; }
 }
 
+/* ---------- 设置页 ---------- */
+.kbr-settings {
+  height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 2px 0 26px; background: var(--kbr-surface);
+}
+.kbr-set-wrap { width: 100%; max-width: 660px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.kbr-set-head { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0 14px; }
+.kbr-set-head-ico {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--kbr-accent-weak); color: var(--kbr-accent);
+}
+.kbr-set-title { font-size: var(--kbr-fs-md); font-weight: 650; line-height: 1.35; }
+.kbr-set-hint { margin-top: 2px; font-size: var(--kbr-fs-sm); line-height: 1.5; color: var(--kbr-fg2); }
+.kbr-set-card {
+  margin-bottom: 12px; border: 1px solid var(--kbr-line); border-radius: var(--kbr-r);
+  background: var(--kbr-raised); overflow: hidden;
+}
+.kbr-set-card-head { padding: 10px 12px; border-bottom: 1px solid var(--kbr-line-soft); }
+.kbr-set-card-title { display: flex; align-items: center; gap: 6px; font-size: var(--kbr-fs-base); font-weight: 650; }
+.kbr-set-card-title .kbr-ico { color: var(--kbr-accent); }
+.kbr-set-card-hint { margin-top: 2px; font-size: var(--kbr-fs-xs); line-height: 1.5; color: var(--kbr-fg3); }
+.kbr-set-body { padding: 2px 12px; }
+.kbr-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-top: 1px solid var(--kbr-line-soft);
+}
+.kbr-set-row:first-child { border-top: 0; }
+.kbr-set-label { min-width: 0; }
+.kbr-set-label-t { font-size: var(--kbr-fs-sm); line-height: 1.45; }
+.kbr-set-label-h { margin-top: 2px; font-size: var(--kbr-fs-xs); line-height: 1.45; color: var(--kbr-fg3); }
+.kbr-set-ctl { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.kbr-set-select {
+  height: 28px; max-width: 180px; padding: 0 6px;
+  border: 1px solid var(--kbr-line); border-radius: var(--kbr-r-sm);
+  background: var(--kbr-surface); color: var(--kbr-fg); font: inherit; font-size: var(--kbr-fs-sm);
+}
+.kbr-set-select:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-num {
+  width: 64px; height: 28px; padding: 0 6px; box-sizing: border-box;
+  border: 1px solid var(--kbr-line); border-radius: var(--kbr-r-sm);
+  background: var(--kbr-surface); color: var(--kbr-fg); font: inherit; font-size: var(--kbr-fs-sm);
+}
+.kbr-set-num:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 7px;
+  border: 1px solid var(--kbr-line); border-radius: 999px;
+  background: var(--kbr-surface); color: var(--kbr-fg2);
+  font: inherit; font-size: var(--kbr-fs-xs); cursor: pointer;
+}
+.kbr-set-toggle:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-toggle.on { border-color: var(--kbr-selected-line); background: var(--kbr-accent-weak); color: var(--kbr-accent); }
+.kbr-set-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kbr-fg3); }
+.kbr-set-toggle.on .kbr-set-dot { background: var(--kbr-accent); }
+.kbr-set-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 10px; }
+.kbr-set-status {
+  display: flex; align-items: center; gap: 7px; padding: 8px 10px;
+  border-radius: var(--kbr-r-sm); background: var(--kbr-sunken);
+  font-size: var(--kbr-fs-sm); line-height: 1.45;
+}
+.kbr-set-status.ok { color: var(--kbr-ok); }
+.kbr-set-status.bad { color: var(--kbr-danger); }
+.kbr-set-status.ok strong { color: var(--kbr-ok); }
+.kbr-set-status.bad strong { color: var(--kbr-danger); }
+.kbr-set-status-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.kbr-set-status-body { min-width: 0; color: var(--kbr-fg2); }
+.kbr-set-status-body strong { color: var(--kbr-fg); font-weight: 600; }
+.kbr-set-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--kbr-fs-xs); line-height: 1.55; color: var(--kbr-fg2);
+  word-break: break-word;
+}
+.kbr-set-path {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--kbr-fs-xs); color: var(--kbr-fg2);
+}
+.kbr-set-pathrow { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--kbr-line-soft); }
+.kbr-set-pathrow:first-child { border-top: 0; }
+.kbr-set-counts { display: flex; flex-wrap: wrap; gap: 14px; padding: 7px 0 9px; font-size: var(--kbr-fs-xs); color: var(--kbr-fg2); }
+.kbr-set-counts b { color: var(--kbr-fg); font-weight: 650; }
+.kbr-set-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 4px 2px 10px;
+}
+.kbr-set-foot-hint { min-width: 0; font-size: var(--kbr-fs-xs); line-height: 1.5; color: var(--kbr-fg3); }
+.kbr-set-foot .kbr-btn { flex-shrink: 0; }
+.kbr-set-toast {
+  position: sticky; bottom: 8px; align-self: center; margin-top: 8px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--kbr-fg); color: var(--kbr-surface);
+  font-size: var(--kbr-fs-xs); box-shadow: var(--kbr-shadow);
+}
+
 `];
 
 const kbrUseState = React.useState;
@@ -2228,6 +2379,7 @@ const ICON_PATHS = {
   folder: 'M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z',
   folderPlus: 'M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z|M12 12.1v4.6|M9.7 14.4h4.6',
   funnel: 'M4.2 5.4h15.6l-6.1 7v5.4l-3.4 1.8v-7.2z',
+  sliders: 'M4 7h16|M4 12h16|M4 17h16|M9 4.6v4.8|M15 9.6v4.8|M7 14.6v4.8',
   collection: 'M3.6 6.4h6l1.7 2.1h9.1v9.9H3.6z|M7.4 12.3h6.2|M7.4 15.2h4.2',
   moon: 'M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6z',
   sun: 'M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z|M12 2.6v2|M12 19.4v2|M4.6 12h-2|M21.4 12h-2|M6.3 6.3l1.4 1.4|M16.3 16.3l1.4 1.4|M17.7 6.3l-1.4 1.4|M7.7 16.3l-1.4 1.4',

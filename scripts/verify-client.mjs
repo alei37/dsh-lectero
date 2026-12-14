@@ -39,7 +39,7 @@ assert.equal(JSON.stringify(loaded.inject),
   JSON.stringify(['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'sessions']));
 assert.equal(typeof loaded.apply, 'function');
 
-const registrations = { tabs: [], bodies: [], titles: [], locales: [], opens: [], tabOpens: [] };
+const registrations = { tabs: [], bodies: [], titles: [], locales: [], opens: [], tabOpens: [], seats: [] };
 const ctx = {
   locale: {
     current: () => 'zh',
@@ -56,6 +56,7 @@ const ctx = {
     register: (options, component) => ({ options, component }),
     inject: (seat, factory) => {
       const registration = factory();
+      registrations.seats.push([seat, registration]);
       if (seat === 'sidebar.right.pane.tab') registrations.bodies.push(registration);
       if (seat === 'sidebar.right.pane.tab.title') registrations.titles.push(registration);
       return () => {};
@@ -76,6 +77,10 @@ assert.equal(guide[0].title(), '文献库', 'guide card should be named 文献�
 assert.equal(typeof guide[0].run, 'undefined', 'the only card must open the tab itself, not a sub-route');
 assert.equal(registrations.bodies.length, 2);
 assert.equal(registrations.titles.length, 2);
+assert.ok(registrations.seats.some(([seat]) => seat === 'settings.section'),
+  'plugin must register a native DSH settings section');
+assert.ok(registrations.seats.some(([seat]) => seat === 'settings.section.icon'),
+  'plugin must register the matching settings nav icon');
 assert.equal(JSON.stringify(registrations.bodies.map((body) => body.options.key)),
   JSON.stringify(['lectero.library', 'lectero.paper']));
 
@@ -102,6 +107,9 @@ assert.equal(JSON.stringify(registrations.tabOpens.pop()?.[0]), JSON.stringify('
 
 // 笔记的四个方法必须挂在 face 上：面板和阅读器都靠它们，缺一个就是点了没反应。
 for (const name of ['listNotes', 'addNote', 'updateNote', 'deleteNote']) {
+  assert.equal(typeof reviewFace[name], 'function', 'face.' + name + ' missing');
+}
+for (const name of ['health', 'clearGuides']) {
   assert.equal(typeof reviewFace[name], 'function', 'face.' + name + ' missing');
 }
 

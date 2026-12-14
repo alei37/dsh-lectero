@@ -548,6 +548,16 @@ function makeFace() {
       syntheses: [],
     }; },
     paperThumbUrl: (id, page, width) => '/lectero/api/papers/' + id + '/thumb?page=' + page + '&width=' + width,
+    health: async () => ({
+      status: 'ok',
+      kbPath: '/tmp/kb',
+      paperCount: PAPERS.length,
+      noteCount: PAPERS.length,
+      aiAvailable: true,
+      modelLabel: 'test/model',
+      ai: { available: true, stream: true, provider: 'test', model: 'model', reasoningEffort: 'max', lastError: null },
+    }),
+    clearGuides: async () => ({ cleared: 0 }),
     updateNote: async (id, patch) => { calls.push(['updateNote', id, patch]); return { id, text: patch.text, tags: [] }; },
     deleteNote: async (id) => { calls.push(['deleteNote', id]); return { id, deleted: true }; },
   };
@@ -573,17 +583,28 @@ assert.ok(html.includes('2023'), 'year 2023 group missing');
 assert.ok(html.includes('kbr-badge-pdf'), 'pdf badge missing');
 assert.ok(html.includes('季风区地下水补给'), 'paper title missing');
 
-// 答案层：默认隐藏，点「答案层」开关才进清单。
+// 答案层：默认隐藏；开关搬进了设置页，改的是同一份持久化偏好。
 assert.ok(!html.includes('AI 综述答案卡'), 'synthesis answer layer should be hidden by default');
-const answersToggle = () => findByClass('kbr-groupbtn')
-  .find((node) => String(node.props.title || '').includes('答案层'));
-assert.ok(answersToggle(), 'answers-layer toggle missing');
-answersToggle().props.onClick();
-html = await update();
-assert.ok(html.includes('AI 综述答案卡'), 'answers-layer toggle should reveal synthesis cards');
-answersToggle().props.onClick();
-html = await update();
-assert.ok(!html.includes('AI 综述答案卡'), 'answers-layer toggle should hide synthesis cards again');
+const SettingsPage = window.__dshLecteroInternals.settingsPage;
+assert.equal(typeof SettingsPage, 'function', 'settings page must be exported for rendering tests');
+hostNodes.length = 0;
+html = await render(createElement(SettingsPage, { t, ...makeFace() }));
+assert.ok(html.includes('文献库设置'), 'settings page title missing');
+assert.ok(html.includes('默认缩放'), 'reading defaults missing');
+assert.ok(html.includes('默认排序'), 'library defaults missing');
+assert.ok(html.includes('AI 与诊断'), 'AI diagnostics section missing');
+const hideToggle = findByClass('kbr-set-toggle')
+  .find((node) => node.props['data-setting'] === 'hideAnswers');
+assert.ok(hideToggle, 'hide-answers setting missing');
+hideToggle.props.onClick();
+await update();
+assert.equal(window.localStorage.getItem('dsh-lectero:library:hideAnswers'), '0',
+  'settings toggle must persist the answer-layer preference');
+window.localStorage.setItem('dsh-lectero:library:hideAnswers', '1');
+instances.clear();
+hostNodes.length = 0;
+html = await render(createElement(LibraryPanel, { t, ...makeFace() }));
+assert.ok(!html.includes('AI 综述答案卡'), 'answer layer should be hidden again for later checks');
 
 // 阅读进度：清单里要直接显示「读到 5 / 12」，并且点行能带着页码打开。
 assert.ok(html.includes('kbr-badge-read'), 'reading progress badge missing');
@@ -1233,7 +1254,7 @@ hostNodes.length = 0;
 let wsHtml = await render(createElement(WorkspacePanel, { t, ...makeFace() }));
 assert.ok(wsHtml.includes('kbr-ws'), 'workspace root missing');
 const wsTabs = findByClass('kbr-ws-tab');
-assert.equal(wsTabs.length, 5, 'workspace should expose 5 views (library + acquire + 3 review panes)');
+assert.equal(wsTabs.length, 6, 'workspace should expose 6 views (library + acquire + 3 review panes + settings)');
 assert.equal(btnText(wsTabs[0]), '论文清单', 'first view should be the library');
 assert.ok(wsHtml.includes('kbr-ws-tab on'), 'exactly one view tab should be active');
 assert.ok(wsHtml.includes('kbr-row'), 'library view should render rows by default');
@@ -1271,6 +1292,15 @@ for (const [index, probe] of [[2, 'kbr-rv-searchrow'], [3, 'kbr-rv-table'], [4, 
   // kbr-rv-tabs 会因保活留在 DOM 里 —— 这里只断言「内层 tab 不额外重复渲染」。
   assert.equal((wsHtml.match(/kbr-rv-tabs/g) || []).length <= 2, true, 'inner tabs must not pile up in view ' + index);
 }
+
+// 设置页是第六个视图：从清单右上角的齿轮进，也能在 tab 行直接切过去。
+findByClass('kbr-ws-tab')[5].props.onClick();
+await new Promise((resolve) => setTimeout(resolve, 0));
+await update();
+wsHtml = await update();
+assert.ok(wsHtml.includes('kbr-settings'), 'settings view should render its own root');
+assert.ok(wsHtml.includes('文献库设置'), 'settings view title missing');
+assert.ok(wsHtml.includes('默认缩放'), 'settings view should expose reading defaults');
 
 // 切回清单：勾过的选区不该让清单变样（选区只作用于矩阵与导出）。
 findByClass('kbr-ws-tab')[0].props.onClick();

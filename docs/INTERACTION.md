@@ -33,7 +33,7 @@
 
 - **主会话区不动**：还是用户平时跟 DSH 聊天的那个 session，不接管、不替换。
 - **右侧栏两个原生 tab**：
-  - `文献库`（guide tab，来自 `sidebarRightTabs.register({ guide: [...] })`）：侧栏只有这一张入口卡。内部横切四个视图——清单 / 检索 / 矩阵 / 笔记，选区（picked ids）提在容器这一层，跨视图保留。它不按 id 分实例：选区要跨视图累积，分实例就切碎了。
+  - `文献库`（guide tab，来自 `sidebarRightTabs.register({ guide: [...] })`）：侧栏只有这一张入口卡。内部横切六个视图——清单 / 采集 / 检索 / 矩阵 / 笔记 / 设置，选区（picked ids）提在容器这一层，跨视图保留。它不按 id 分实例：选区要跨视图累积，分实例就切碎了。
   - `论文阅读`（阅读 tab，`sidebar.right.pane.tab` slot + `sidebarRightTabs.register`）：PDF 阅读器本体，复用文档预览式注册。
 - **带读卡片 + 问答**不再单独造右面板：带读卡片折叠在阅读 tab 顶部；「问 AI」走 Agentero 那套 `conversation.send(text)`，把选区 + 页码丢进当前 tab 绑定的 DSH session，答案自然出现在中间。
 

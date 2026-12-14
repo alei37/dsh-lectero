@@ -17,6 +17,7 @@
  *   parts/42-pdf-page.js
  *   parts/43-reader-v2.js
  *   parts/44-reader-bookmarks.js
+ *   parts/45-settings.js
  *   parts/90-app.js
  */
 
@@ -255,6 +256,34 @@ const MESSAGES = {
     colYear: '年份', colFirstAuthor: '第一作者', colTitle: '标题', colJournal: '期刊', colType: '类型',
     colTopic: '主题', colRegion: '地区', colMethod: '方法', colDataType: '数据',
     colReliability: '可靠性', colInterpretation: '口径', colDepth: '深度', colSummary: '结论', colRelated: '关联', colRead: '已读',
+    // ——— 设置页 ———
+    settings: '设置', settingsTitle: '文献库设置',
+    settingsHint: '阅读、列表与 AI 的默认行为；偏好保存在本机浏览器，改动立即生效。',
+    settingsReading: '阅读', settingsReadingHint: '打开 PDF 时采用的全局视图。',
+    settingsZoom: '默认缩放', settingsZoomFitWidth: '适合宽度', settingsZoomFitPage: '适合整页',
+    settingsZoomCustom: '固定百分比', settingsZoomPct: '缩放百分比',
+    settingsScroll: '默认连续滚动', settingsScrollHint: '关闭后按单页翻页。',
+    settingsDark: '默认夜间模式', settingsDarkHint: '只影响 PDF 纸张，不切换应用主题。',
+    settingsTranslateTo: '划词翻译目标', settingsTranslateZh: '简体中文', settingsTranslateEn: 'English',
+    settingsLibrary: '文献列表', settingsLibraryHint: '清单打开时的默认视图。',
+    settingsHideAnswers: '隐藏 AI 答案层', settingsHideAnswersHint: 'AI 综述卡（synthesis）不混进原始文献。',
+    settingsSort: '默认排序', settingsGroup: '默认分组', settingsPageRows: '每次加载',
+    settingsPageRowsUnit: ' 篇',
+    settingsAi: 'AI 与诊断', settingsAiHint: '带读与划词翻译共用的默认模型。',
+    settingsAiStatus: '模型状态', settingsAiReady: '可用', settingsAiUnavailable: '不可用',
+    settingsAiModel: '模型', settingsAiRetry: '重新检测', settingsAiCopy: '复制诊断',
+    settingsAiCopied: '诊断已复制', settingsAiClearGuides: '清理带读缓存',
+    settingsAiClearGuidesHint: '删除已生成的带读卡片，下次打开时重新生成。',
+    settingsAiCleared: '已清理 ', settingsAiClearedUnit: ' 条带读缓存',
+    settingsData: '数据与迁移', settingsDataHint: '知识库位置、Zotero 导入与清单刷新。',
+    settingsKbPath: '知识库路径', settingsPaperCount: '论文', settingsNoteCount: '笔记',
+    settingsCopyPath: '复制路径', settingsRefresh: '刷新文献列表', settingsRefreshAction: '刷新', settingsRefreshed: '文献列表已刷新',
+    settingsZotero: '从 Zotero 迁移', settingsZoteroHint: '扫描本地 Zotero 库，把条目、PDF、集合与批注导入 Lectero。',
+    settingsZoteroOpen: '开始迁移', settingsZoteroDone: 'Zotero 迁移完成，文献列表已刷新',
+    settingsReset: '恢复默认设置', settingsResetHint: '阅读、列表与翻译偏好回到初始值；不会删除论文、笔记或标注。',
+    settingsResetConfirm: '再点一次确认', settingsResetDone: '已恢复默认设置',
+    settingsOn: '开', settingsOff: '关', settingsSaved: '已保存',
+    settingsOpen: '打开设置',
   },
   en: {
     library: 'Papers', workspace: 'Library', reader: 'Reader', today: 'Today’s paper', shuffle: 'Shuffle',
@@ -423,6 +452,34 @@ const MESSAGES = {
     colYear: 'Year', colFirstAuthor: 'First author', colTitle: 'Title', colJournal: 'Journal', colType: 'Type',
     colTopic: 'Topic', colRegion: 'Region', colMethod: 'Method', colDataType: 'Data',
     colReliability: 'Reliability', colInterpretation: 'Stance', colDepth: 'Depth', colSummary: 'Claim', colRelated: 'Links', colRead: 'Read',
+    // ——— settings page ———
+    settings: 'Settings', settingsTitle: 'Library settings',
+    settingsHint: 'Reading, list and AI defaults; saved in this browser and applied immediately.',
+    settingsReading: 'Reading', settingsReadingHint: 'The global view used when a PDF opens.',
+    settingsZoom: 'Default zoom', settingsZoomFitWidth: 'Fit width', settingsZoomFitPage: 'Fit page',
+    settingsZoomCustom: 'Fixed percentage', settingsZoomPct: 'Zoom percentage',
+    settingsScroll: 'Continuous scroll by default', settingsScrollHint: 'Turn off to page one spread at a time.',
+    settingsDark: 'Dark paper by default', settingsDarkHint: 'Only affects the PDF paper, not the app theme.',
+    settingsTranslateTo: 'Translation target', settingsTranslateZh: '简体中文', settingsTranslateEn: 'English',
+    settingsLibrary: 'Paper list', settingsLibraryHint: 'Defaults when the library opens.',
+    settingsHideAnswers: 'Hide AI answer layer', settingsHideAnswersHint: 'Keep synthesis cards out of the primary literature.',
+    settingsSort: 'Default sort', settingsGroup: 'Default grouping', settingsPageRows: 'Rows per page',
+    settingsPageRowsUnit: ' rows',
+    settingsAi: 'AI & diagnostics', settingsAiHint: 'The default model behind guides and translation.',
+    settingsAiStatus: 'Model status', settingsAiReady: 'Available', settingsAiUnavailable: 'Unavailable',
+    settingsAiModel: 'Model', settingsAiRetry: 'Check again', settingsAiCopy: 'Copy diagnostics',
+    settingsAiCopied: 'Diagnostics copied', settingsAiClearGuides: 'Clear guide cache',
+    settingsAiClearGuidesHint: 'Delete generated guide cards so the next open regenerates them.',
+    settingsAiCleared: 'Cleared ', settingsAiClearedUnit: ' cached guides',
+    settingsData: 'Data & migration', settingsDataHint: 'Knowledge-base location, Zotero import and list refresh.',
+    settingsKbPath: 'Knowledge-base path', settingsPaperCount: 'papers', settingsNoteCount: 'notes',
+    settingsCopyPath: 'Copy path', settingsRefresh: 'Refresh paper list', settingsRefreshAction: 'Refresh', settingsRefreshed: 'Paper list refreshed',
+    settingsZotero: 'Migrate from Zotero', settingsZoteroHint: 'Scan a local Zotero library and import items, PDFs, collections and annotations.',
+    settingsZoteroOpen: 'Start migration', settingsZoteroDone: 'Zotero migration finished; the paper list was refreshed',
+    settingsReset: 'Restore defaults', settingsResetHint: 'Reading, list and translation preferences return to their initial values. Papers, notes and annotations are untouched.',
+    settingsResetConfirm: 'Click again to confirm', settingsResetDone: 'Defaults restored',
+    settingsOn: 'On', settingsOff: 'Off', settingsSaved: 'Saved',
+    settingsOpen: 'Open settings',
   },
 };
 
@@ -2140,6 +2197,7 @@ const CSS_CHUNKS = [`
 .kbr-wiz-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--kbr-line-soft); }
 .kbr-emptywrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px; }
 .kbr-lib-top > .kbr-btn { margin-left: auto; flex-shrink: 0; }
+.kbr-lib-actions { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
 
 /* —— 采集视图（检索 / 待取件 / 入库）——
    与综述工作面共用 .kbr-rv-tabs，只补采集自己的三块。窄侧栏下所有行都是单行 + 省略号。 */
@@ -2202,6 +2260,100 @@ const CSS_CHUNKS = [`
   .kbr-wiz-step em { display: none; }
 }
 
+/* ---------- 设置页 ---------- */
+.kbr-settings {
+  height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 2px 0 26px; background: var(--kbr-surface);
+}
+.kbr-set-wrap { width: 100%; max-width: 660px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.kbr-set-head { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0 14px; }
+.kbr-set-head-ico {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--kbr-accent-weak); color: var(--kbr-accent);
+}
+.kbr-set-title { font-size: var(--kbr-fs-md); font-weight: 650; line-height: 1.35; }
+.kbr-set-hint { margin-top: 2px; font-size: var(--kbr-fs-sm); line-height: 1.5; color: var(--kbr-fg2); }
+.kbr-set-card {
+  margin-bottom: 12px; border: 1px solid var(--kbr-line); border-radius: var(--kbr-r);
+  background: var(--kbr-raised); overflow: hidden;
+}
+.kbr-set-card-head { padding: 10px 12px; border-bottom: 1px solid var(--kbr-line-soft); }
+.kbr-set-card-title { display: flex; align-items: center; gap: 6px; font-size: var(--kbr-fs-base); font-weight: 650; }
+.kbr-set-card-title .kbr-ico { color: var(--kbr-accent); }
+.kbr-set-card-hint { margin-top: 2px; font-size: var(--kbr-fs-xs); line-height: 1.5; color: var(--kbr-fg3); }
+.kbr-set-body { padding: 2px 12px; }
+.kbr-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-top: 1px solid var(--kbr-line-soft);
+}
+.kbr-set-row:first-child { border-top: 0; }
+.kbr-set-label { min-width: 0; }
+.kbr-set-label-t { font-size: var(--kbr-fs-sm); line-height: 1.45; }
+.kbr-set-label-h { margin-top: 2px; font-size: var(--kbr-fs-xs); line-height: 1.45; color: var(--kbr-fg3); }
+.kbr-set-ctl { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.kbr-set-select {
+  height: 28px; max-width: 180px; padding: 0 6px;
+  border: 1px solid var(--kbr-line); border-radius: var(--kbr-r-sm);
+  background: var(--kbr-surface); color: var(--kbr-fg); font: inherit; font-size: var(--kbr-fs-sm);
+}
+.kbr-set-select:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-num {
+  width: 64px; height: 28px; padding: 0 6px; box-sizing: border-box;
+  border: 1px solid var(--kbr-line); border-radius: var(--kbr-r-sm);
+  background: var(--kbr-surface); color: var(--kbr-fg); font: inherit; font-size: var(--kbr-fs-sm);
+}
+.kbr-set-num:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 7px;
+  border: 1px solid var(--kbr-line); border-radius: 999px;
+  background: var(--kbr-surface); color: var(--kbr-fg2);
+  font: inherit; font-size: var(--kbr-fs-xs); cursor: pointer;
+}
+.kbr-set-toggle:focus-visible { outline: 2px solid var(--kbr-accent); outline-offset: 1px; }
+.kbr-set-toggle.on { border-color: var(--kbr-selected-line); background: var(--kbr-accent-weak); color: var(--kbr-accent); }
+.kbr-set-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kbr-fg3); }
+.kbr-set-toggle.on .kbr-set-dot { background: var(--kbr-accent); }
+.kbr-set-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 10px; }
+.kbr-set-status {
+  display: flex; align-items: center; gap: 7px; padding: 8px 10px;
+  border-radius: var(--kbr-r-sm); background: var(--kbr-sunken);
+  font-size: var(--kbr-fs-sm); line-height: 1.45;
+}
+.kbr-set-status.ok { color: var(--kbr-ok); }
+.kbr-set-status.bad { color: var(--kbr-danger); }
+.kbr-set-status.ok strong { color: var(--kbr-ok); }
+.kbr-set-status.bad strong { color: var(--kbr-danger); }
+.kbr-set-status-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.kbr-set-status-body { min-width: 0; color: var(--kbr-fg2); }
+.kbr-set-status-body strong { color: var(--kbr-fg); font-weight: 600; }
+.kbr-set-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--kbr-fs-xs); line-height: 1.55; color: var(--kbr-fg2);
+  word-break: break-word;
+}
+.kbr-set-path {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--kbr-fs-xs); color: var(--kbr-fg2);
+}
+.kbr-set-pathrow { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--kbr-line-soft); }
+.kbr-set-pathrow:first-child { border-top: 0; }
+.kbr-set-counts { display: flex; flex-wrap: wrap; gap: 14px; padding: 7px 0 9px; font-size: var(--kbr-fs-xs); color: var(--kbr-fg2); }
+.kbr-set-counts b { color: var(--kbr-fg); font-weight: 650; }
+.kbr-set-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 4px 2px 10px;
+}
+.kbr-set-foot-hint { min-width: 0; font-size: var(--kbr-fs-xs); line-height: 1.5; color: var(--kbr-fg3); }
+.kbr-set-foot .kbr-btn { flex-shrink: 0; }
+.kbr-set-toast {
+  position: sticky; bottom: 8px; align-self: center; margin-top: 8px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--kbr-fg); color: var(--kbr-surface);
+  font-size: var(--kbr-fs-xs); box-shadow: var(--kbr-shadow);
+}
+
 `];
 
 const kbrUseState = React.useState;
@@ -2258,6 +2410,7 @@ const ICON_PATHS = {
   folder: 'M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z',
   folderPlus: 'M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z|M12 12.1v4.6|M9.7 14.4h4.6',
   funnel: 'M4.2 5.4h15.6l-6.1 7v5.4l-3.4 1.8v-7.2z',
+  sliders: 'M4 7h16|M4 12h16|M4 17h16|M9 4.6v4.8|M15 9.6v4.8|M7 14.6v4.8',
   collection: 'M3.6 6.4h6l1.7 2.1h9.1v9.9H3.6z|M7.4 12.3h6.2|M7.4 15.2h4.2',
   moon: 'M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6z',
   sun: 'M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z|M12 2.6v2|M12 19.4v2|M4.6 12h-2|M21.4 12h-2|M6.3 6.3l1.4 1.4|M16.3 16.3l1.4 1.4|M17.7 6.3l-1.4 1.4|M7.7 16.3l-1.4 1.4',
@@ -3703,14 +3856,17 @@ function LibraryPanel(props) {
   const {
     t, loadPapers, openPaper, setRead, getProgress, listShelf, toggleShelf,
     listCollections, createCollection, updateCollection, deleteCollection, assignCollections,
-    scanZotero, startZoteroImport, zoteroStatus,
+    scanZotero, startZoteroImport, zoteroStatus, onOpenSettings,
   } = props;
   const [papers, setPapers] = kbrUseState(null);
+  // 排序/分组/每页条数是设置页的默认值；打开清单时直接用，改设置后由
+  // settings-changed 事件同步，不需要重新挂载。
+  const [libraryDefaults, setLibraryDefaults] = kbrUseState(readLibrarySettings);
   // 默认隐藏 AI 答案层；开关持久化，点一下就能在清单里放出来。
   const [hideAnswers, setHideAnswers] = kbrUseState(readHideAnswers);
   const [query, setQuery] = kbrUseState('');
   const [salt, setSalt] = kbrUseState(0);
-  const [limit, setLimit] = kbrUseState(PAGE_ROWS);
+  const [limit, setLimit] = kbrUseState(libraryDefaults.pageRows);
   const [loading, setLoading] = kbrUseState(true);
   const [error, setError] = kbrUseState('');
   const [toast, setToast] = kbrUseState('');
@@ -3724,8 +3880,8 @@ function LibraryPanel(props) {
   const [tagFilter, setTagFilter] = kbrUseState([]);
   const [navOpen, setNavOpen] = kbrUseState(true);
   const [narrow, setNarrow] = kbrUseState(false);
-  const [sortBy, setSortBy] = kbrUseState('yearDesc');
-  const [groupBy, setGroupBy] = kbrUseState('year');
+  const [sortBy, setSortBy] = kbrUseState(libraryDefaults.sortBy);
+  const [groupBy, setGroupBy] = kbrUseState(libraryDefaults.groupBy);
   const [expandedRows, setExpandedRows] = kbrUseState(() => new Set());
   // 刚点开的那一行在清单里保持选中高亮，切回来知道刚才读的是哪篇。
   const [openedId, setOpenedId] = kbrUseState(kbrLastOpenedPaper);
@@ -3831,6 +3987,23 @@ function LibraryPanel(props) {
         : prev.filter((item) => item.paperId !== payload.paperId)));
     }
   }), []);
+
+  // 设置页是同一个插件里的另一个视图：它改的是默认值，清单还挂在后台，
+  // 这里把新默认值接过来；「刷新文献列表」也走同一条总线。
+  kbrUseEffect(() => kbrBus.on((kind) => {
+    if (kind === 'settings-changed') {
+      const next = readLibrarySettings();
+      setLibraryDefaults(next);
+      setHideAnswers(readHideAnswers());
+      setSortBy(next.sortBy);
+      setGroupBy(next.groupBy);
+      setLimit(next.pageRows);
+    } else if (kind === 'answer-layer-changed') {
+      setHideAnswers(readHideAnswers());
+    } else if (kind === 'library-refresh') {
+      refresh();
+    }
+  }), [refresh]);
 
 
   const all = papers || [];
@@ -3992,7 +4165,7 @@ function LibraryPanel(props) {
 
   const pickNav = (next) => {
     setNav(next);
-    setLimit(PAGE_ROWS);
+    setLimit(libraryDefaults.pageRows);
     if (narrow) setNavOpen(false);
   };
 
@@ -4204,12 +4377,14 @@ function LibraryPanel(props) {
           t, nav, collections, tagFilter, count: filtered.length,
           onHome: resetFilters, onPickFolder: pickFolder, onPickCollection: pickCollection, onPickSmart: pickSmart,
         }),
-        h(KbrButton, {
-          size: 'sm',
-          variant: 'ghost',
-          icon: 'download',
-          onClick: () => setZoteroOpen(true),
-        }, t('zoteroImport')))),
+        onOpenSettings
+          ? h('div', { className: 'kbr-lib-actions' },
+            h(KbrIconButton, {
+              icon: 'sliders',
+              label: t('settingsOpen'),
+              onClick: onOpenSettings,
+            }))
+          : null)),
     navOpen
       ? h('div', { className: 'kbr-nav' },
         h(NavSection, { title: t('navCategory'), className: 'kbr-nav-sec-smart' },
@@ -4249,15 +4424,6 @@ function LibraryPanel(props) {
         h(KbrButton, { size: 'sm', icon: 'refresh', onClick: refresh }, t('retry')))
       : null,
     h('div', { className: 'kbr-listbar' },
-      h('button', {
-        type: 'button',
-        className: 'kbr-groupbtn' + (hideAnswers ? ' on' : ''),
-        title: hideAnswers ? t('answersShowHint') : t('answersHideHint'),
-        'aria-pressed': hideAnswers,
-        onClick: toggleAnswers,
-      },
-        h(Icon, { name: hideAnswers ? 'eyeOff' : 'eye', size: 11 }),
-        h('span', null, t('answersLayer'))),
       h('select', {
         className: 'kbr-sortsel',
         value: sortBy,
@@ -5078,6 +5244,7 @@ const WS_VIEWS = [
   { key: 'search', labelKey: 'rvSearch' },
   { key: 'matrix', labelKey: 'rvMatrix' },
   { key: 'notes', labelKey: 'rvNotes' },
+  { key: 'settings', labelKey: 'settings' },
 ];
 
 function WorkspacePanel(props) {
@@ -5115,21 +5282,22 @@ function WorkspacePanel(props) {
         onClick: () => pick(item.key),
       }, t(item.labelKey)))),
     h('div', { className: 'kbr-ws-body' },
-      pane('library', h(LibraryPanel, props)),
+      pane('library', h(LibraryPanel, { ...props, onOpenSettings: () => pick('settings') })),
       pane('acquire', mounted.acquire || view === 'acquire'
         ? h(AcquirePanel, { ...props, face: props.face || props })
         : null),
-      WS_VIEWS.filter((item) => item.key !== 'library' && item.key !== 'acquire').map((item) => (
-        mounted[item.key] || view === item.key
-          ? pane(item.key, h(ReviewPanel, {
+      ['search', 'matrix', 'notes'].map((key) => (
+        mounted[key] || view === key
+          ? pane(key, h(ReviewPanel, {
             ...props,
-            panel: item.key,
+            panel: key,
             onPanel: pick,
             hideHead: true,
             picked,
             onToggle: toggle,
           }))
-          : null))));
+          : null)),
+      pane('settings', h(SettingsPage, props))));
 }
 
     // ===== parts/36-notes.js =================================================
@@ -8437,6 +8605,7 @@ function mergeReaderPrefs(globalPrefs, localPrefs) {
       ? (local.scrollMode === undefined ? PDF_DEFAULT_SCROLL_MODE : Boolean(local.scrollMode))
       : Boolean(global.scrollMode),
     dark: global.dark === undefined ? Boolean(local.dark) : Boolean(global.dark),
+    translateTo: global.translateTo === 'en' || local.translateTo === 'en' ? 'en' : 'zh-CN',
     rotation: Number(local.rotation) || 0,
     focus: Boolean(local.focus),
   };
@@ -8905,6 +9074,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   const [zoomMode, setZoomMode] = kbrUseState(prefs.zoomMode || 'fit-width');
   const [zoomPct, setZoomPct] = kbrUseState(Number(prefs.zoomPct) || 100);
   const [scrollMode, setScrollMode] = kbrUseState(Boolean(prefs.scrollMode));
+  const [translateTo, setTranslateTo] = kbrUseState(prefs.translateTo === 'en' ? 'en' : 'zh-CN');
   const [rotation, setRotation] = kbrUseState(Number(prefs.rotation) || 0);
   const [dark, setDark] = kbrUseState(Boolean(prefs.dark));
   const [focusMode, setFocusMode] = kbrUseState(Boolean(prefs.focus));
@@ -9274,9 +9444,23 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   }, [detail, id, page]);
 
   kbrUseEffect(() => {
-    writeGlobalReaderPrefs({ scrollMode, zoomMode, zoomPct, dark });
+    writeGlobalReaderPrefs({ scrollMode, zoomMode, zoomPct, dark, translateTo });
     writeReaderPrefs(id, { rotation, focus: focusMode });
-  }, [id, zoomMode, zoomPct, scrollMode, dark, rotation, focusMode]);
+  }, [id, zoomMode, zoomPct, scrollMode, dark, translateTo, rotation, focusMode]);
+
+  // 设置页改了默认视图：阅读器若正挂着，收起设置后立刻按新值显示，
+  // 不用关掉再重开这篇。
+  kbrUseEffect(() => kbrBus.on((kind, payload) => {
+    if (kind !== 'reader-settings-changed' || !payload || typeof payload !== 'object') return;
+    if (payload.zoomMode === 'fit-width' || payload.zoomMode === 'fit-page' || payload.zoomMode === 'custom') {
+      setZoomMode(payload.zoomMode);
+    }
+    const pct = Number(payload.zoomPct);
+    if (Number.isFinite(pct)) setZoomPct(Math.max(50, Math.min(400, Math.round(pct))));
+    if (typeof payload.scrollMode === 'boolean') setScrollMode(payload.scrollMode);
+    if (typeof payload.dark === 'boolean') setDark(payload.dark);
+    if (payload.translateTo === 'en' || payload.translateTo === 'zh-CN') setTranslateTo(payload.translateTo);
+  }), []);
 
   // ---------------------------------------------------------------- outline
   kbrUseEffect(() => {
@@ -9862,7 +10046,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     setBusy(true);
     setError('');
     try {
-      const result = await faceRef.current?.translate?.(selection.text, action === 'explain' ? 'explain' : 'zh-CN');
+      const result = await faceRef.current?.translate?.(selection.text, action === 'explain' ? 'explain' : translateTo);
       setCurrentTranslation({
         label: action === 'explain' ? t('explain') : t('translate'),
         text: String(result || ''),
@@ -10687,6 +10871,442 @@ function BookmarkPanel({ t, page, pageCount, pageLabels, bookmarks, recent, onAd
         : null));
 }
 
+    // ===== parts/45-settings.js ==============================================
+// ===========================================================================
+// 45-settings — 文献库设置页。
+//
+// 设置分两类来源，都是本机浏览器偏好：
+//   • 阅读默认值写在 43-reader-v2 的 global prefs 里，阅读器本来就读这一份；
+//   • 列表默认值写在本文件的 dsh-lectero:settings key 里，清单挂载时读取。
+// 这样不需要动 Host，也不引入新的配置 schema；「恢复默认」只清偏好，
+// 不碰论文、笔记与标注。
+// ===========================================================================
+
+const SETTINGS_STORAGE_SUFFIX = 'settings';
+const SETTINGS_DEFAULTS = Object.freeze({
+  sortBy: 'yearDesc',
+  groupBy: 'year',
+  pageRows: PAGE_ROWS,
+});
+const SETTINGS_SORT_VALUES = ['yearDesc', 'yearAsc', 'recent', 'title', 'author'];
+const SETTINGS_GROUP_VALUES = ['year', 'dir', 'none'];
+const SETTINGS_PAGE_VALUES = [60, 120, 240, 480];
+const READER_SETTINGS_DEFAULTS = Object.freeze({
+  zoomMode: 'fit-width',
+  zoomPct: 100,
+  scrollMode: true,
+  dark: false,
+  translateTo: 'zh-CN',
+});
+
+function normalizePageRows(value) {
+  const number = Number(value);
+  return SETTINGS_PAGE_VALUES.includes(number) ? number : PAGE_ROWS;
+}
+
+/** 列表默认值：坏 JSON / 旧值一律回落到默认，不让设置页把清单带崩。 */
+function readLibrarySettings() {
+  let parsed = null;
+  try { parsed = JSON.parse(readStorage(SETTINGS_STORAGE_SUFFIX) || 'null'); } catch { /* ignore */ }
+  const source = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  return {
+    sortBy: SETTINGS_SORT_VALUES.includes(source.sortBy) ? source.sortBy : SETTINGS_DEFAULTS.sortBy,
+    groupBy: SETTINGS_GROUP_VALUES.includes(source.groupBy) ? source.groupBy : SETTINGS_DEFAULTS.groupBy,
+    pageRows: normalizePageRows(source.pageRows),
+  };
+}
+
+function writeLibrarySettings(patch) {
+  const next = { ...readLibrarySettings(), ...(patch && typeof patch === 'object' ? patch : {}) };
+  const clean = {
+    sortBy: SETTINGS_SORT_VALUES.includes(next.sortBy) ? next.sortBy : SETTINGS_DEFAULTS.sortBy,
+    groupBy: SETTINGS_GROUP_VALUES.includes(next.groupBy) ? next.groupBy : SETTINGS_DEFAULTS.groupBy,
+    pageRows: normalizePageRows(next.pageRows),
+  };
+  writeStorage(SETTINGS_STORAGE_SUFFIX, JSON.stringify(clean));
+  kbrBus.emit('settings-changed', clean);
+  return clean;
+}
+
+/** 阅读默认值：global prefs 是唯一真源，设置页只读写它，不另存一份。 */
+function readReaderSettings() {
+  const prefs = readGlobalReaderPrefs();
+  const zoomMode = prefs.zoomMode === 'custom' || prefs.zoomMode === 'fit-page'
+    ? prefs.zoomMode
+    : 'fit-width';
+  const zoomPct = Number(prefs.zoomPct);
+  return {
+    zoomMode,
+    zoomPct: Number.isFinite(zoomPct) && zoomPct >= 50 && zoomPct <= 400 ? Math.round(zoomPct) : 100,
+    scrollMode: prefs.scrollMode === undefined ? true : Boolean(prefs.scrollMode),
+    dark: Boolean(prefs.dark),
+    translateTo: prefs.translateTo === 'en' ? 'en' : 'zh-CN',
+  };
+}
+
+function writeReaderSettings(patch) {
+  const current = readGlobalReaderPrefs();
+  const next = { ...current, ...(patch && typeof patch === 'object' ? patch : {}) };
+  writeGlobalReaderPrefs(next);
+  return next;
+}
+
+function SettingsIcon({ size = 16 }) {
+  return h(Icon, { name: 'sliders', size });
+}
+
+function SettingsToggle({ t, on, onClick, name }) {
+  return h('button', {
+    type: 'button',
+    className: 'kbr-set-toggle' + (on ? ' on' : ''),
+    role: 'switch',
+    'aria-checked': on,
+    'data-setting': name,
+    onClick,
+  }, h('span', { className: 'kbr-set-dot' }), h('span', null, on ? t('settingsOn') : t('settingsOff')));
+}
+
+function SettingsRow({ label, hint, children }) {
+  return h('div', { className: 'kbr-set-row' },
+    h('div', { className: 'kbr-set-label' },
+      h('div', { className: 'kbr-set-label-t' }, label),
+      hint ? h('div', { className: 'kbr-set-label-h' }, hint) : null),
+    h('div', { className: 'kbr-set-ctl' }, children));
+}
+
+function SettingsCard({ icon, title, hint, children }) {
+  return h('section', { className: 'kbr-set-card' },
+    h('div', { className: 'kbr-set-card-head' },
+      h('div', { className: 'kbr-set-card-title' },
+        h(Icon, { name: icon || 'sliders', size: 13 }),
+        h('span', null, title)),
+      hint ? h('div', { className: 'kbr-set-card-hint' }, hint) : null),
+    h('div', { className: 'kbr-set-body' }, children));
+}
+
+function SettingsPage(props) {
+  const { t } = props;
+  const face = props.face || props;
+  const [reader, setReader] = kbrUseState(readReaderSettings);
+  const [library, setLibrary] = kbrUseState(readLibrarySettings);
+  const [hideAnswers, setHideAnswersState] = kbrUseState(readHideAnswers);
+  const [health, setHealth] = kbrUseState(null);
+  const [healthError, setHealthError] = kbrUseState('');
+  const [healthBusy, setHealthBusy] = kbrUseState(false);
+  const [zoteroOpen, setZoteroOpen] = kbrUseState(false);
+  const [resetArmed, setResetArmed] = kbrUseState(false);
+  const [toast, setToast] = kbrUseState('');
+  const toastTimer = kbrUseRef(0);
+  const resetTimer = kbrUseRef(0);
+
+  const notify = kbrUseCallback((message) => {
+    setToast(message);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 2200);
+  }, []);
+  kbrUseEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+  }, []);
+
+  const refreshHealth = kbrUseCallback(() => {
+    setHealthBusy(true);
+    setHealthError('');
+    return Promise.resolve()
+      .then(() => (typeof face.health === 'function' ? face.health() : null))
+      .then((data) => {
+        if (!data) throw new Error(t('settingsAiUnavailable'));
+        setHealth(data);
+      })
+      .catch((error) => {
+        setHealth(null);
+        setHealthError(error?.message || String(error || ''));
+      })
+      .finally(() => setHealthBusy(false));
+  }, [face, t]);
+
+  kbrUseEffect(() => { refreshHealth(); }, [refreshHealth]);
+
+  const applyReader = (patch) => {
+    const next = writeReaderSettings(patch);
+    const clean = readReaderSettings();
+    setReader(clean);
+    // 阅读器可能正开着（例如从设置窗口回来）；把默认值推给它即时生效。
+    kbrBus.emit('reader-settings-changed', clean);
+    return next;
+  };
+  const applyLibrary = (patch) => {
+    const next = writeLibrarySettings(patch);
+    setLibrary(next);
+  };
+  const applyHideAnswers = (next) => {
+    setHideAnswersState(next);
+    writeHideAnswers(next);
+    // 只广播「答案层」这一项：清单还开着时不能因为这一下就把用户手动选的
+    // 排序/分组也拨回默认值。
+    kbrBus.emit('answer-layer-changed', { hideAnswers: next });
+  };
+
+  const copyDiagnostics = () => {
+    const payload = {
+      checkedAt: new Date().toISOString(),
+      health,
+      healthError,
+      reader: readReaderSettings(),
+      library: readLibrarySettings(),
+      hideAnswers,
+    };
+    Promise.resolve()
+      .then(() => copyToClipboard(JSON.stringify(payload, null, 2)))
+      .then(() => notify(t('settingsAiCopied')))
+      .catch(() => notify(t('loadError')));
+  };
+
+  const clearGuides = () => {
+    if (typeof face.clearGuides !== 'function') return;
+    Promise.resolve()
+      .then(() => face.clearGuides())
+      .then((result) => {
+        const count = Number(result?.cleared) || 0;
+        notify(t('settingsAiCleared') + count + t('settingsAiClearedUnit'));
+        refreshHealth();
+      })
+      .catch((error) => notify(error?.message || t('settingsAiUnavailable')));
+  };
+
+  const openZotero = () => {
+    if (typeof face.scanZotero !== 'function' || typeof face.startZoteroImport !== 'function') {
+      notify(t('zoteroNotSupported'));
+      return;
+    }
+    setZoteroOpen(true);
+  };
+
+  const resetAll = () => {
+    if (!resetArmed) {
+      setResetArmed(true);
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+      resetTimer.current = setTimeout(() => setResetArmed(false), 3200);
+      return;
+    }
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    setResetArmed(false);
+    setReader({ ...READER_SETTINGS_DEFAULTS });
+    writeGlobalReaderPrefs({ ...READER_SETTINGS_DEFAULTS });
+    kbrBus.emit('reader-settings-changed', { ...READER_SETTINGS_DEFAULTS });
+    setLibrary({ ...SETTINGS_DEFAULTS });
+    writeLibrarySettings({ ...SETTINGS_DEFAULTS });
+    applyHideAnswers(true);
+    notify(t('settingsResetDone'));
+  };
+
+  const ai = health?.ai && typeof health.ai === 'object' ? health.ai : {};
+  const aiOk = typeof health?.aiAvailable === 'boolean' ? health.aiAvailable : Boolean(ai.available);
+  const aiModel = health?.modelLabel
+    || (ai.provider && ai.model ? ai.provider + '/' + ai.model : '')
+    || '';
+  const aiLastError = ai.lastError && typeof ai.lastError === 'object' ? ai.lastError : null;
+  const kbPath = String(health?.kbPath || '');
+
+  const zoomOptions = [
+    ['fit-width', t('settingsZoomFitWidth')],
+    ['fit-page', t('settingsZoomFitPage')],
+    ['custom', t('settingsZoomCustom')],
+  ];
+  const translateOptions = [
+    ['zh-CN', t('settingsTranslateZh')],
+    ['en', t('settingsTranslateEn')],
+  ];
+  const sortOptions = LIB_SORT_OPTIONS.map(([key, labelKey]) => [key, t(labelKey)]);
+  const groupOptions = [
+    ['year', t('groupYear')],
+    ['dir', t('groupDir')],
+    ['none', t('groupNone')],
+  ];
+  const pageOptions = SETTINGS_PAGE_VALUES.map((value) => [String(value), String(value) + t('settingsPageRowsUnit')]);
+
+  return h('div', { className: 'kbr-root kbr-settings' },
+    h('div', { className: 'kbr-set-wrap' },
+      h('div', { className: 'kbr-set-head' },
+        h('div', { className: 'kbr-set-head-ico' }, h(SettingsIcon, { size: 17 })),
+        h('div', null,
+          h('div', { className: 'kbr-set-title' }, t('settingsTitle')),
+          h('div', { className: 'kbr-set-hint' }, t('settingsHint')))),
+
+      h(SettingsCard, {
+        icon: 'book',
+        title: t('settingsReading'),
+        hint: t('settingsReadingHint'),
+      },
+      h(SettingsRow, { label: t('settingsZoom') },
+        h('select', {
+          className: 'kbr-set-select',
+          value: reader.zoomMode,
+          'aria-label': t('settingsZoom'),
+          onChange: (event) => applyReader({ zoomMode: event.target.value }),
+        }, zoomOptions.map(([value, label]) => h('option', { key: value, value }, label)))),
+      reader.zoomMode === 'custom'
+        ? h(SettingsRow, { label: t('settingsZoomPct') },
+          h('input', {
+            className: 'kbr-set-num',
+            type: 'number',
+            min: 50,
+            max: 400,
+            step: 10,
+            value: reader.zoomPct,
+            'aria-label': t('settingsZoomPct'),
+            onChange: (event) => {
+              const value = Number(event.target.value);
+              if (!Number.isFinite(value)) return;
+              applyReader({ zoomPct: Math.max(50, Math.min(400, Math.round(value))) });
+            },
+          }))
+        : null,
+      h(SettingsRow, { label: t('settingsScroll'), hint: t('settingsScrollHint') },
+        h(SettingsToggle, {
+          t,
+          name: 'scroll',
+          on: reader.scrollMode,
+          onClick: () => applyReader({ scrollMode: !reader.scrollMode }),
+        })),
+      h(SettingsRow, { label: t('settingsDark'), hint: t('settingsDarkHint') },
+        h(SettingsToggle, {
+          t,
+          name: 'dark',
+          on: reader.dark,
+          onClick: () => applyReader({ dark: !reader.dark }),
+        })),
+      h(SettingsRow, { label: t('settingsTranslateTo') },
+        h('select', {
+          className: 'kbr-set-select',
+          value: reader.translateTo,
+          'aria-label': t('settingsTranslateTo'),
+          onChange: (event) => applyReader({ translateTo: event.target.value === 'en' ? 'en' : 'zh-CN' }),
+        }, translateOptions.map(([value, label]) => h('option', { key: value, value }, label))))),
+
+      h(SettingsCard, {
+        icon: 'layers',
+        title: t('settingsLibrary'),
+        hint: t('settingsLibraryHint'),
+      },
+      h(SettingsRow, { label: t('settingsHideAnswers'), hint: t('settingsHideAnswersHint') },
+        h(SettingsToggle, {
+          t,
+          name: 'hideAnswers',
+          on: hideAnswers,
+          onClick: () => applyHideAnswers(!hideAnswers),
+        })),
+      h(SettingsRow, { label: t('settingsSort') },
+        h('select', {
+          className: 'kbr-set-select',
+          value: library.sortBy,
+          'aria-label': t('settingsSort'),
+          onChange: (event) => applyLibrary({ sortBy: event.target.value }),
+        }, sortOptions.map(([value, label]) => h('option', { key: value, value }, label)))),
+      h(SettingsRow, { label: t('settingsGroup') },
+        h('select', {
+          className: 'kbr-set-select',
+          value: library.groupBy,
+          'aria-label': t('settingsGroup'),
+          onChange: (event) => applyLibrary({ groupBy: event.target.value }),
+        }, groupOptions.map(([value, label]) => h('option', { key: value, value }, label)))),
+      h(SettingsRow, { label: t('settingsPageRows') },
+        h('select', {
+          className: 'kbr-set-select',
+          value: String(library.pageRows),
+          'aria-label': t('settingsPageRows'),
+          onChange: (event) => applyLibrary({ pageRows: Number(event.target.value) }),
+        }, pageOptions.map(([value, label]) => h('option', { key: value, value }, label))))),
+
+      h(SettingsCard, {
+        icon: 'sparkles',
+        title: t('settingsAi'),
+        hint: t('settingsAiHint'),
+      },
+      h('div', { className: 'kbr-set-status' + (healthBusy ? '' : aiOk ? ' ok' : ' bad') },
+        h('span', { className: 'kbr-set-status-dot' }),
+        h('div', { className: 'kbr-set-status-body' },
+          h('strong', null, healthBusy
+            ? t('generating')
+            : healthError
+              ? t('settingsAiUnavailable')
+              : aiOk ? t('settingsAiReady') : t('settingsAiUnavailable')),
+          aiModel ? h('div', { className: 'kbr-set-code' }, aiModel) : null,
+          healthError ? h('div', { className: 'kbr-set-code' }, healthError) : null,
+          !healthError && !aiOk && aiLastError?.message
+            ? h('div', { className: 'kbr-set-code' }, String(aiLastError.message))
+            : null,
+          !healthError && !aiOk && aiLastError?.code
+            ? h('div', { className: 'kbr-set-code' }, String(aiLastError.code))
+            : null)),
+      h('div', { className: 'kbr-set-actions' },
+        h(KbrButton, { size: 'sm', variant: 'ghost', icon: 'refresh', onClick: refreshHealth, disabled: healthBusy }, t('settingsAiRetry')),
+        h(KbrButton, { size: 'sm', variant: 'ghost', icon: 'copy', onClick: copyDiagnostics }, t('settingsAiCopy')),
+        h(KbrButton, { size: 'sm', variant: 'ghost', icon: 'trash', onClick: clearGuides }, t('settingsAiClearGuides'))),
+      h('div', { className: 'kbr-set-card-hint' }, t('settingsAiClearGuidesHint'))),
+
+      h(SettingsCard, {
+        icon: 'download',
+        title: t('settingsData'),
+        hint: t('settingsDataHint'),
+      },
+      h('div', { className: 'kbr-set-pathrow' },
+        h('span', { className: 'kbr-set-label-t' }, t('settingsKbPath')),
+        h('span', { className: 'kbr-set-path', title: kbPath || undefined }, kbPath || '—'),
+        kbPath
+          ? h(KbrIconButton, {
+            icon: 'copy',
+            label: t('settingsCopyPath'),
+            onClick: () => Promise.resolve()
+              .then(() => copyToClipboard(kbPath))
+              .then(() => notify(t('copiedToast')))
+              .catch(() => {}),
+          })
+          : null),
+      h('div', { className: 'kbr-set-counts' },
+        h('span', null, t('settingsPaperCount') + ' ', h('b', null, String(health?.paperCount ?? '—'))),
+        h('span', null, t('settingsNoteCount') + ' ', h('b', null, String(health?.noteCount ?? '—')))),
+      h(SettingsRow, { label: t('settingsZotero'), hint: t('settingsZoteroHint') },
+        h(KbrButton, { size: 'sm', variant: 'ghost', icon: 'download', onClick: openZotero }, t('settingsZoteroOpen'))),
+      h(SettingsRow, { label: t('settingsRefresh') },
+        h(KbrButton, {
+          size: 'sm',
+          variant: 'ghost',
+          icon: 'refresh',
+          onClick: () => {
+            kbrBus.emit('library-refresh');
+            notify(t('settingsRefreshed'));
+          },
+        }, t('settingsRefreshAction')))),
+
+      h('div', { className: 'kbr-set-foot' },
+        h('div', { className: 'kbr-set-foot-hint' }, t('settingsResetHint')),
+        h(KbrButton, {
+          size: 'sm',
+          variant: resetArmed ? 'primary' : 'ghost',
+          icon: 'refresh',
+          onClick: resetAll,
+          title: t('settingsResetHint'),
+        }, resetArmed ? t('settingsResetConfirm') : t('settingsReset'))),
+
+      toast ? h('div', { className: 'kbr-set-toast', role: 'status' }, toast) : null,
+
+      zoteroOpen
+        ? h(ZoteroImportWizard, {
+          t,
+          scanZotero: face.scanZotero,
+          startZoteroImport: face.startZoteroImport,
+          zoteroStatus: face.zoteroStatus,
+          onClose: () => setZoteroOpen(false),
+          onImported: () => {
+            setZoteroOpen(false);
+            kbrBus.emit('library-refresh');
+            notify(t('settingsZoteroDone'));
+          },
+        })
+        : null));
+}
+
     // ===== parts/90-app.js ===================================================
 // ===========================================================================
 // 90-app — browser 插件入口：注册「论文清单」与「论文阅读」两个原生右栏 tab。
@@ -10768,6 +11388,8 @@ function createKbrFace(ctx, t) {
         return merged;
       }),
     // --- review workbench ---
+    health: () => getJson(`${API_BASE}/health`),
+    clearGuides: () => post(`${API_BASE}/maintenance/clear-guides`, {}),
     searchFulltext: (q, limit) => getJson(`${API_BASE}/papers-search?q=${encodeURIComponent(q)}${limit ? `&limit=${limit}` : ''}`),
     reviewMatrix: (payload) => post(`${API_BASE}/review/matrix`, payload || {}),
     reviewHealth: () => getJson(`${API_BASE}/review/health`),
@@ -11002,6 +11624,27 @@ function buildRegistration() {
         }, ReaderTitle)));
       } catch (error) { console.warn(`[${NS}] reader title register failed`, error); }
 
+      // —— 设置页 ——
+      // 同一份 SettingsPage 既挂在插件「文献库 → 设置」tab，也注册进 DSH
+      // 原生设置导航；从任一入口改的都是同一组本机偏好。
+      try {
+        disposers.push(ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: 'lectero.settings',
+          order: 42,
+          locale: NS,
+          label: () => t('settingsTitle'),
+          inject: { ...face },
+        }, SettingsPage)));
+      } catch (error) { console.warn(`[${NS}] settings section register failed`, error); }
+      try {
+        disposers.push(ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+          name: 'settings.section.icon',
+          id: 'lectero.settings',
+          order: 42,
+        }, SettingsIcon)));
+      } catch (error) { console.warn(`[${NS}] settings icon register failed`, error); }
+
       return () => {
         for (const dispose of disposers.splice(0).reverse()) {
           try { dispose(); } catch { /* ignore */ }
@@ -11036,6 +11679,8 @@ function buildRegistration() {
         bus: kbrBus,
         // PDF 阅读器的纯 UI 组件：渲染冒烟测试直接挂载，不必造 PDF 引擎。
         pdf: { PdfToolbar, PdfSelectionBubble },
+        // 设置页：渲染冒烟直接挂载，不必先点进「文献库 → 设置」。
+        settingsPage: SettingsPage,
       };
       // 旧名字保留一个版本：外部书签/脚本还引用 __dshKbReaderInternals 时不至于炸。
       try { window.__dshKbReaderInternals = window.__dshLecteroInternals; } catch { /* ignore */ }

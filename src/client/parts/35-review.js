@@ -311,6 +311,7 @@ const WS_VIEWS = [
   { key: 'search', labelKey: 'rvSearch' },
   { key: 'matrix', labelKey: 'rvMatrix' },
   { key: 'notes', labelKey: 'rvNotes' },
+  { key: 'settings', labelKey: 'settings' },
 ];
 
 function WorkspacePanel(props) {
@@ -348,19 +349,20 @@ function WorkspacePanel(props) {
         onClick: () => pick(item.key),
       }, t(item.labelKey)))),
     h('div', { className: 'kbr-ws-body' },
-      pane('library', h(LibraryPanel, props)),
+      pane('library', h(LibraryPanel, { ...props, onOpenSettings: () => pick('settings') })),
       pane('acquire', mounted.acquire || view === 'acquire'
         ? h(AcquirePanel, { ...props, face: props.face || props })
         : null),
-      WS_VIEWS.filter((item) => item.key !== 'library' && item.key !== 'acquire').map((item) => (
-        mounted[item.key] || view === item.key
-          ? pane(item.key, h(ReviewPanel, {
+      ['search', 'matrix', 'notes'].map((key) => (
+        mounted[key] || view === key
+          ? pane(key, h(ReviewPanel, {
             ...props,
-            panel: item.key,
+            panel: key,
             onPanel: pick,
             hideHead: true,
             picked,
             onToggle: toggle,
           }))
-          : null))));
+          : null)),
+      pane('settings', h(SettingsPage, props))));
 }

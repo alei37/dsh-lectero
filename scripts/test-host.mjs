@@ -133,6 +133,9 @@ async function main() {
   assert.equal(state.get().translations[id]['2'].length, 1, 'same pinned translation must be idempotent');
   assert.equal(state.get().read.includes(id), true);
   assert.equal(state.get().translations[id]['2'][0].result, '你好');
+  state.cacheGuide(id, { what: 'x' }, []);
+  assert.equal(state.clearGuides().cleared, 1, 'clearGuides must report what it removed');
+  assert.deepEqual(state.get().guideCache, {}, 'clearGuides must leave an empty cache');
   state.unmarkRead(id);
   assert.equal(state.get().read.length, 0);
   // 连续 flush 不能留下任何临时文件；临时名必须是唯一的（pid+counter+uuid）。
@@ -337,6 +340,13 @@ async function main() {
   res = await call(webServer.routes[0], 'POST', `${base}/state`, { op: 'setPage', id, page: 0 });
   assert.equal(res.json.ok, false);
   assert.equal(res.json.error.code, 'invalid_request');
+
+  // 设置页的「清理带读缓存」：只清 guideCache，不动已读/笔记/标注。
+  state.cacheGuide(id, { what: 'x' }, []);
+  res = await call(webServer.routes[0], 'POST', `${base}/maintenance/clear-guides`);
+  assert.equal(res.json.ok, true);
+  assert.equal(res.json.data.cleared, 1);
+  assert.deepEqual(state.get().guideCache, {});
 
   res = await call(webServer.routes[0], 'POST', `${base}/state`, { op: 'markRead', id });
   assert.equal(res.json.ok, true);

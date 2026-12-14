@@ -37,6 +37,7 @@ const PARTS = [
   'parts/42-pdf-page.js',
   'parts/43-reader-v2.js',
   'parts/44-reader-bookmarks.js',
+  'parts/45-settings.js',
   'parts/90-app.js',
 ];
 
@@ -68,6 +69,8 @@ const INTERNALS = `
         bus: kbrBus,
         // PDF 阅读器的纯 UI 组件：渲染冒烟测试直接挂载，不必造 PDF 引擎。
         pdf: { PdfToolbar, PdfSelectionBubble },
+        // 设置页：渲染冒烟直接挂载，不必先点进「文献库 → 设置」。
+        settingsPage: SettingsPage,
       };
       // 旧名字保留一个版本：外部书签/脚本还引用 __dshKbReaderInternals 时不至于炸。
       try { window.__dshKbReaderInternals = window.__dshLecteroInternals; } catch { /* ignore */ }

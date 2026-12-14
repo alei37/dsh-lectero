@@ -105,6 +105,7 @@ function mergeReaderPrefs(globalPrefs, localPrefs) {
       ? (local.scrollMode === undefined ? PDF_DEFAULT_SCROLL_MODE : Boolean(local.scrollMode))
       : Boolean(global.scrollMode),
     dark: global.dark === undefined ? Boolean(local.dark) : Boolean(global.dark),
+    translateTo: global.translateTo === 'en' || local.translateTo === 'en' ? 'en' : 'zh-CN',
     rotation: Number(local.rotation) || 0,
     focus: Boolean(local.focus),
   };
@@ -573,6 +574,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   const [zoomMode, setZoomMode] = kbrUseState(prefs.zoomMode || 'fit-width');
   const [zoomPct, setZoomPct] = kbrUseState(Number(prefs.zoomPct) || 100);
   const [scrollMode, setScrollMode] = kbrUseState(Boolean(prefs.scrollMode));
+  const [translateTo, setTranslateTo] = kbrUseState(prefs.translateTo === 'en' ? 'en' : 'zh-CN');
   const [rotation, setRotation] = kbrUseState(Number(prefs.rotation) || 0);
   const [dark, setDark] = kbrUseState(Boolean(prefs.dark));
   const [focusMode, setFocusMode] = kbrUseState(Boolean(prefs.focus));
@@ -942,9 +944,23 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
   }, [detail, id, page]);
 
   kbrUseEffect(() => {
-    writeGlobalReaderPrefs({ scrollMode, zoomMode, zoomPct, dark });
+    writeGlobalReaderPrefs({ scrollMode, zoomMode, zoomPct, dark, translateTo });
     writeReaderPrefs(id, { rotation, focus: focusMode });
-  }, [id, zoomMode, zoomPct, scrollMode, dark, rotation, focusMode]);
+  }, [id, zoomMode, zoomPct, scrollMode, dark, translateTo, rotation, focusMode]);
+
+  // 设置页改了默认视图：阅读器若正挂着，收起设置后立刻按新值显示，
+  // 不用关掉再重开这篇。
+  kbrUseEffect(() => kbrBus.on((kind, payload) => {
+    if (kind !== 'reader-settings-changed' || !payload || typeof payload !== 'object') return;
+    if (payload.zoomMode === 'fit-width' || payload.zoomMode === 'fit-page' || payload.zoomMode === 'custom') {
+      setZoomMode(payload.zoomMode);
+    }
+    const pct = Number(payload.zoomPct);
+    if (Number.isFinite(pct)) setZoomPct(Math.max(50, Math.min(400, Math.round(pct))));
+    if (typeof payload.scrollMode === 'boolean') setScrollMode(payload.scrollMode);
+    if (typeof payload.dark === 'boolean') setDark(payload.dark);
+    if (payload.translateTo === 'en' || payload.translateTo === 'zh-CN') setTranslateTo(payload.translateTo);
+  }), []);
 
   // ---------------------------------------------------------------- outline
   kbrUseEffect(() => {
@@ -1530,7 +1546,7 @@ function PdfReaderPanel({ t, id, initialPage, face, title }) {
     setBusy(true);
     setError('');
     try {
-      const result = await faceRef.current?.translate?.(selection.text, action === 'explain' ? 'explain' : 'zh-CN');
+      const result = await faceRef.current?.translate?.(selection.text, action === 'explain' ? 'explain' : translateTo);
       setCurrentTranslation({
         label: action === 'explain' ? t('explain') : t('translate'),
         text: String(result || ''),
