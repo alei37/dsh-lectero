@@ -1,5 +1,5 @@
 // ===========================================================================
-// 21-acquire — 「采集」视图：检索 → 待取件 → 取件/验真 → 入库。
+// 21-acquire — 「文献搜索」视图：检索 → 待取件 → 取件/验真 → 入库。
 //
 // 这个插件定位是**文献管理器**，而管理器最要紧的入口是「把文献弄进来」。以前这条
 // 链路完全在插件外面：候选池是库外脚本生成，取件靠手工敲 scansci-pdf，验真靠人
@@ -293,15 +293,16 @@ function AcquirePanel(props) {
   const [tab, setTab] = kbrUseState('search');
   const [refreshKey, setRefreshKey] = kbrUseState(0);
   return h('div', { className: 'kbr-acq' },
-    h('div', { className: 'kbr-rv-tabs', role: 'tablist' },
-      [['search', 'acqTabSearch'], ['queue', 'acqTabQueue'], ['import', 'acqTabImport']].map(([key, labelKey]) => h('button', {
-        key,
-        type: 'button',
-        role: 'tab',
-        'aria-selected': tab === key,
-        className: 'kbr-rv-tab' + (tab === key ? ' on' : ''),
-        onClick: () => setTab(key),
-      }, t(labelKey)))),
+    h('div', { className: 'kbr-rv-head' },
+      h('div', { className: 'kbr-rv-tabs', role: 'tablist' },
+        [['search', 'acqTabSearch'], ['queue', 'acqTabQueue'], ['import', 'acqTabImport']].map(([key, labelKey]) => h('button', {
+          key,
+          type: 'button',
+          role: 'tab',
+          'aria-selected': tab === key,
+          className: 'kbr-rv-tab' + (tab === key ? ' on' : ''),
+          onClick: () => setTab(key),
+        }, t(labelKey))))),
     h('div', { className: 'kbr-acq-body' },
       tab === 'search' ? h(AcqSearchPane, { t, face, onQueued: () => setRefreshKey((value) => value + 1) }) : null,
       tab === 'queue' ? h(AcqQueuePane, { t, face, refreshKey }) : null,

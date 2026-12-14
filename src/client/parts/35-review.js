@@ -303,15 +303,16 @@ function ReviewPanel(props) {
 
 
 // ---------------------------------------------------------------- 工作台容器
-// 侧栏只留一张「文献库」入口卡：清单 / 检索 / 矩阵 / 笔记是同一件事的四个视图，
+// 侧栏只留一张「文献库」入口卡：清单 / 搜索 / 全文检索 / 证据矩阵 / 笔记 / 设置
+// 是同一件事的六个视图，
 // 拆成两个 tab 只会让人先花时间想「该点哪个」。
 const WS_VIEWS = [
-  { key: 'library', labelKey: 'library' },
-  { key: 'acquire', labelKey: 'acqTab' },
-  { key: 'search', labelKey: 'rvSearch' },
-  { key: 'matrix', labelKey: 'rvMatrix' },
-  { key: 'notes', labelKey: 'rvNotes' },
-  { key: 'settings', labelKey: 'settings' },
+  { key: 'library', labelKey: 'wsList', hintKey: 'wsListHint' },
+  { key: 'acquire', labelKey: 'acqTab', hintKey: 'wsAcquireHint' },
+  { key: 'search', labelKey: 'rvSearch', hintKey: 'wsSearchHint' },
+  { key: 'matrix', labelKey: 'rvMatrix', hintKey: 'wsMatrixHint' },
+  { key: 'notes', labelKey: 'rvNotes', hintKey: 'wsNotesHint' },
+  { key: 'settings', labelKey: 'settings', hintKey: 'wsSettingsHint' },
 ];
 
 function WorkspacePanel(props) {
@@ -347,6 +348,8 @@ function WorkspacePanel(props) {
         'aria-selected': view === item.key,
         className: 'kbr-ws-tab' + (view === item.key ? ' on' : ''),
         onClick: () => pick(item.key),
+        title: t(item.hintKey),
+        'aria-label': t(item.labelKey) + '：' + t(item.hintKey),
       }, t(item.labelKey)))),
     h('div', { className: 'kbr-ws-body' },
       pane('library', h(LibraryPanel, { ...props, onOpenSettings: () => pick('settings') })),

@@ -107,7 +107,7 @@
 ## 4. Client 注册席位（与 Agentero 同构）
 
 - 右侧栏**两个** tab 类型（曾经是三个：「清单」与「综述」已合并成「文献库」）：
-  - 文献库 tab：`kind:'lectero.library'`，`id:'lectero.library'`，`guide` 只有一张入口卡；正文通过 `ctx.slots.register({name:'sidebar.right.pane.tab',key:LIB_ID,...}, WorkspacePanel)` 提供。`WorkspacePanel` 内部横切五个视图（清单 / 采集 / 检索 / 矩阵 / 笔记）；「采集」是文献管理器那一端：检索 → 待取件 → 取件/验真 → 判重 → 入库骨架，选区（picked ids）提在 WorkspacePanel 这一层，跨视图保留。
+  - 文献库 tab：`kind:'lectero.library'`，`id:'lectero.library'`，`guide` 只有一张入口卡；正文通过 `ctx.slots.register({name:'sidebar.right.pane.tab',key:LIB_ID,...}, WorkspacePanel)` 提供。`WorkspacePanel` 内部横切六个视图（清单 / 文献搜索 / 全文检索 / 证据矩阵 / 笔记 / 设置）；「文献搜索」是文献管理器那一端：检索 → 待取件 → 取件/验真 → 判重 → 入库骨架，选区（picked ids）提在 WorkspacePanel 这一层，跨视图保留。
   - 论文阅读 tab：`kind:'lectero.paper'`，`id:'lectero.paper'`，用 `openResource('dsh-resource://lectero-paper/<id>', {params:{id,page}})` 或 `openTab(READER_KIND,{params:{id,page},multiple:true})` 打开（参数进入 `tab.navigation.params`）；正文同样注册 `sidebar.right.pane.tab`。
   - 两个 tab 类型都注册 `sidebar.right.pane.tab.title` slot 显示标题（`WorkspaceTitle` / `ReaderTitle`）。
   - `ReviewPanel` 仍存在，但只作为 WorkspacePanel 的内层组件（受控：外层传 `panel` / `onPanel` / `onToggle` / `picked` / `hideHead`），不再单独注册 tab。
@@ -147,10 +147,10 @@
 - 记笔记：弹窗里填「你自己的话」+ 可选标签 → POST `/notes`，存进插件 state（页码与原文自动带上，存完把论文标为已读）。弹窗里另有一个「追加到库笔记」的次要按钮，走 POST `/writeback` 写进 Markdown 的 `## AI 助读摘录`，`expectedMtime` 取 `/state` 的 `paperMtimes[id]`（单位 ms）；409 `note_changed` 时提示「笔记已在别处修改」并要求刷新。两条路分开：默认不碰库文件。
 - 问 AI：send 后中间会话回答含 `[pN]`；客户端在阅读 tab 内监听点击 `[pN]` 不现实（中间会话 DOM 归 DSH 管），v1 以「点带读卡片/译文里的 [pN]」跳页为主，跨会话点击跳页列为后续。
 - 跳页与高亮：工具条跳页；`tab.navigation.params.page` 变化时重渲染；`addHighlight` 后对应 bbox 加淡黄高亮框。
-- 文献库 tab 的检索 / 矩阵 / 笔记三个视图：
+- 文献库 tab 的全文检索 / 证据矩阵 / 笔记三个视图：
   - **检索**：顶部输入框 + 检索键，命中按页列出（`pN` 徽标 + 标题 + 摘要片段 + 年份 + 可靠性徽标），每行「加入选区」。这是唯一能跨全部页按 BM25 排序找材料的入口。
   - **矩阵**：一行一篇、一列一字段。列可在 15 个里自由勾选，顶部四个预设（核心 / 按方法 / 按结论 / 全字段）。表格横向滚动、首列 sticky（400px 侧栏下 6 列放不下）。行按 `RV_PAGE=60` 分页，底部「显示更多」。导出 MD / CSV / BibTeX，直接进剪贴板。
-  - **摘录与笔记**：`标注` 与 `笔记` 按 `at` 倒序混排（这才看得出这几天在读什么）。顶部三个 chip 全部/标注/笔记 + 五个颜色点按颜色筛。标注行 = 页码徽标 + 色块 + paperId + 引文 + 评论，左边界颜色跟标注颜色走。顶部搜索在 `标注引文 + 评论 + 笔记正文 + 标签` 里一起过滤。
+  - **笔记**：`标注` 与 `笔记` 按 `at` 倒序混排（这才看得出这几天在读什么）。顶部三个 chip 全部/标注/笔记 + 五个颜色点按颜色筛。标注行 = 页码徽标 + 色块 + paperId + 引文 + 评论，左边界颜色跟标注颜色走。顶部搜索在 `标注引文 + 评论 + 笔记正文 + 标签` 里一起过滤。
     笔记行细节：按 `at` 倒序列出全部笔记，顶部搜索框在 `text + quote + tags` 里做子串过滤。每条卡片是「页码徽标 `pN` + paperId + 编辑 + 删除」，下面是引文（灰、带左边线）与自己的话，末行是标签。页码与 paperId 都可点，跳回原文那一页。编辑态把正文换成 textarea，保存只 PATCH `text`（引文与页码是锚，不许改）。
 - 选区是检索与矩阵两处面板的公共状态：检索结果点「加入选区」或矩阵勾复选框，都会进同一个 Set。
 - 综述面板在 400 / 620 两档宽度下都验证过；窄栏下矩阵靠横向滚动而不是藏列（可靠性、结论恰恰是最该看见的两列）。

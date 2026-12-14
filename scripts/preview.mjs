@@ -275,6 +275,25 @@ function makeFace() {
       imported: 180, skipped: 7, failed: 0, errors: [],
       summary: { pdfs: 150, annotations: 46, collections: 21 },
     }),
+    // 文献搜索：截图只停在第一屏，meta 必须真给，其余走空结果。
+    acquireMeta: async () => ({
+      pool: { path: '/home/ljl/dsh/knowledge_base/_acquire', exists: true, candidates: 12 },
+      download: { path: '/home/ljl/dsh/downloads', exists: true },
+      scansci: { bin: 'scansci-pdf', available: true, hint: '' },
+      sources: [
+        { id: 'openalex', label: 'OpenAlex', available: true },
+        { id: 'crossref', label: 'Crossref', available: true },
+        { id: 'semantic', label: 'Semantic Scholar', available: true },
+      ],
+    }),
+    acquireSearch: async () => ({ results: [], errors: [] }),
+    acquirePool: async () => ({ queue: [], total: 0, externalTotal: 12 }),
+    acquireQueue: async () => ({ written: 0 }),
+    acquireFetch: async () => ({ jobId: 'preview-fetch' }),
+    acquireFetchStatus: async () => ({ jobId: 'preview-fetch', status: 'done', total: 0, processed: 0, ok: 0, suspect: 0, fake: 0, results: [], log: [] }),
+    acquireVerify: async () => ({ results: [] }),
+    acquireDupCheck: async () => ({ results: [] }),
+    acquireDraft: async () => ({ id: 'preview', markdown: '', unknown: [], duplicate: { verdict: 'different', matches: [] } }),
     subscribeOpen: () => () => {},
     openPaper: () => {},
   };
@@ -785,7 +804,7 @@ async function main() {
   const reviewTree = () => createElement(ReviewPanel, { t, ...makeReviewFace(), openPaper: () => {} });
   const reviewSearch400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
-      await wsTab(findByClass, '检索').props.onClick();
+      await wsTab(findByClass, '全文检索').props.onClick();
       await update();
       const input = findByClass('kbr-input')[0];
       await input.props.onChange({ target: { value: 'cycle skipping' } });
@@ -801,7 +820,7 @@ async function main() {
 
   const reviewMatrix400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
-      await wsTab(findByClass, '矩阵').props.onClick();
+      await wsTab(findByClass, '证据矩阵').props.onClick();
       for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
       return update();
     },
@@ -810,7 +829,7 @@ async function main() {
   // 矩阵里勾几行，看「选区 N」与导出按钮提示在窄栏里的排布。
   const reviewMatrixPicked400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
-      await wsTab(findByClass, '矩阵').props.onClick();
+      await wsTab(findByClass, '证据矩阵').props.onClick();
       for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
       await update();
       const inputs = hostNodes.filter((node) => node.type === 'input' && node.props.type === 'checkbox');
@@ -821,7 +840,7 @@ async function main() {
 
   const reviewNotes400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
-      await wsTab(findByClass, '摘录与笔记').props.onClick();
+      await wsTab(findByClass, '笔记').props.onClick();
       // 列表是异步拉的：多等几轮 tick，否则截到骨架。
       for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
       return update();
@@ -830,7 +849,7 @@ async function main() {
 
   const reviewNotesEdit400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
-      await wsTab(findByClass, '摘录与笔记').props.onClick();
+      await wsTab(findByClass, '笔记').props.onClick();
       for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
       await update();
       const edit = findByClass('kbr-btn').find((node) => {
@@ -843,6 +862,13 @@ async function main() {
   })).markup + '';
 
   const workspace400 = (await renderAt(400, wsTree())).markup + '';
+  const acquire400 = (await renderAt(400, wsTree(), {
+    after: async ({ findByClass, update }) => {
+      await wsTab(findByClass, '文献搜索').props.onClick();
+      for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+      return update();
+    },
+  })).markup + '';
 
   const settings400 = (await renderAt(400, wsTree(), {
     after: async ({ findByClass, update }) => {
@@ -871,6 +897,8 @@ async function main() {
     ['workspace-400-light', workspace400, 400, 760, 'light'],
     ['workspace-400-dark', workspace400, 400, 760, 'dark'],
     ['workspace-340-light', workspace400, 340, 760, 'light'],
+    ['acquire-400-light', acquire400, 400, 760, 'light'],
+    ['acquire-400-dark', acquire400, 400, 760, 'dark'],
     ['settings-400-light', settings400, 400, 1240, 'light'],
     ['settings-400-dark', settings400, 400, 1240, 'dark'],
     ['library-400-light', library400, 400, 760, 'light'],

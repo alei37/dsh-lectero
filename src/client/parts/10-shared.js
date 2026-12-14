@@ -56,7 +56,13 @@ const COLUMN_LABELS = [
 
 const MESSAGES = {
   zh: {
-    library: '论文清单', workspace: '文献库', reader: '论文阅读', today: '今日一篇', shuffle: '换一篇',
+    library: '文献库', workspace: '文献库', reader: '论文阅读', today: '今日一篇', shuffle: '换一篇',
+    wsList: '清单', wsListHint: '论文清单与分类导航',
+    wsAcquireHint: '从外部文献源检索、加入待取件并取回 PDF',
+    wsSearchHint: '在库内所有论文正文里找句子',
+    wsMatrixHint: '把多篇论文摆成一张可对比、可导出的表',
+    wsNotesHint: '摘录、标注与笔记',
+    wsSettingsHint: '阅读/列表默认值、AI 诊断与迁移',
     search: '搜索标题 / 作者 / 标签…', noPapers: '没找到论文', read: '已读', unread: '未读',
     markRead: '标记已读', unmarkRead: '取消已读', guide: '带读卡片', guideRegenerate: '重新生成',
     guideRelated: '库内关联', guideWhat: '讲什么', guideMethod: '方法', guideFindings: '结论',
@@ -92,7 +98,7 @@ const MESSAGES = {
     aiUnavailable: 'AI 不可用：请在 DSH 设置中配置默认模型。', loadError: '加载失败',
     sourceMissing: '无 PDF', page: '页', of: '/', open: '打开', close: '关闭',
     retry: '重试', loading: '加载中…', guideTitle: 'AI 带读', todayPick: '今日推荐',
-    guideEntryHint: 'Lectero · 读原文、找那句话在哪一页、随手记笔记',
+    guideEntryHint: 'Lectero · 搜文献、读原文、找那句话在哪一页、随手记笔记',
     copied: '已复制', askSent: '已发送到会话', addTranslation: '钉到译文',
 
     // ——— redesign additions ———
@@ -143,8 +149,8 @@ const MESSAGES = {
     answersHiddenTitle: '答案层已隐藏', answersHiddenHint: '清单默认收起 AI 整理的 synthesis 综述卡；点「答案层」可重新显示。',
 
     // ——— 综述工作面 ———
-    rvSearch: '检索', rvMatrix: '矩阵', rvNotes: '摘录与笔记',
-    acqTab: '采集', acqTabSearch: '检索', acqTabQueue: '待取件', acqTabImport: '入库',
+    rvSearch: '全文检索', rvMatrix: '证据矩阵', rvNotes: '笔记',
+    acqTab: '文献搜索', acqTabSearch: '检索', acqTabQueue: '待取件', acqTabImport: '入库',
     acqQueryPlaceholder: '检索式，如 shear wave splitting Yunnan', acqSearchGo: '检索', acqSearching: '检索中（约 10 秒）…',
     acqQueryEmpty: '先写个检索式', acqSearchEmptyTitle: '还没检索', acqSearchEmptyHint: '检索式 + 源，回车出结果；结果行右侧可加进待取件。',
     acqQueue: '加入待取件', acqQueueCount: '队列', acqQueueEmpty: '队列是空的', acqQueueEmptyTitle: '待取件为空',
@@ -255,7 +261,13 @@ const MESSAGES = {
     settingsOpen: '打开设置',
   },
   en: {
-    library: 'Papers', workspace: 'Library', reader: 'Reader', today: 'Today’s paper', shuffle: 'Shuffle',
+    library: 'Library', workspace: 'Library', reader: 'Reader', today: 'Today’s paper', shuffle: 'Shuffle',
+    wsList: 'List', wsListHint: 'Paper list and collections',
+    wsAcquireHint: 'Search external sources, queue papers, and fetch PDFs',
+    wsSearchHint: 'Search the full text of every paper in the library',
+    wsMatrixHint: 'Compare papers side by side and export the table',
+    wsNotesHint: 'Highlights, excerpts, and notes',
+    wsSettingsHint: 'Defaults, AI diagnostics, and migration',
     search: 'Search title / author / tag…', noPapers: 'No papers found', read: 'Read', unread: 'Unread',
     markRead: 'Mark read', unmarkRead: 'Mark unread', guide: 'Guide card', guideRegenerate: 'Regenerate',
     guideRelated: 'Related in KB', guideWhat: 'What', guideMethod: 'Method', guideFindings: 'Findings',
@@ -291,7 +303,7 @@ const MESSAGES = {
     aiUnavailable: 'AI unavailable: configure a default model in DSH settings.', loadError: 'Load failed',
     sourceMissing: 'No PDF', page: 'p.', of: '/', open: 'Open', close: 'Close',
     retry: 'Retry', loading: 'Loading…', guideTitle: 'AI guide', todayPick: 'Today’s pick',
-    guideEntryHint: 'Lectero · read, find that page, keep notes',
+    guideEntryHint: 'Lectero · find papers, read, locate that page, keep notes',
     copied: 'Copied', askSent: 'Sent to chat', addTranslation: 'Pin to translations',
 
     totalPrefix: '', totalSuffix: ' papers', filterAll: 'All', filterUnread: 'Unread',
@@ -339,8 +351,8 @@ const MESSAGES = {
     answersShowHint: 'Show AI answer layer (synthesis cards)', answersHideHint: 'Hide AI answer layer (synthesis cards)',
     answersHiddenTitle: 'Answer layer hidden', answersHiddenHint: 'AI synthesis cards are hidden from the library. Click "Answers" to show them.',
 
-    rvSearch: 'Search', rvMatrix: 'Matrix', rvNotes: 'Highlights & notes',
-    acqTab: 'Acquire', acqTabSearch: 'Search', acqTabQueue: 'Queue', acqTabImport: 'File',
+    rvSearch: 'Full-text', rvMatrix: 'Evidence matrix', rvNotes: 'Notes',
+    acqTab: 'Find papers', acqTabSearch: 'Search', acqTabQueue: 'Queue', acqTabImport: 'File',
     acqQueryPlaceholder: 'Query, e.g. shear wave splitting Yunnan', acqSearchGo: 'Search', acqSearching: 'Searching…',
     acqQueryEmpty: 'Enter a query first', acqSearchEmptyTitle: 'Nothing searched yet', acqSearchEmptyHint: 'Type a query, pick sources, press Enter; add rows to the queue.',
     acqQueue: 'Queue', acqQueueCount: 'Queue', acqQueueEmpty: 'The queue is empty', acqQueueEmptyTitle: 'No queued items',
@@ -1183,7 +1195,7 @@ const CSS_CHUNKS = [`
 
 /* ---------- toast / error ---------- */
 /* ---------- review workbench ---------- */
-/* 「文献库」工作台：一个 tab 内横切四个视图（清单 / 检索 / 矩阵 / 笔记）。 */
+/* 「文献库」工作台：一个 tab 内横切六个视图（清单 / 文献搜索 / 全文检索 / 证据矩阵 / 笔记 / 设置）。 */
 .kbr-ws { background: var(--kbr-surface); }
 .kbr-ws-head {
   flex: 0 0 auto; display: flex; align-items: center; gap: 2px;
@@ -2168,7 +2180,7 @@ const CSS_CHUNKS = [`
 .kbr-lib-top > .kbr-btn { margin-left: auto; flex-shrink: 0; }
 .kbr-lib-actions { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
 
-/* —— 采集视图（检索 / 待取件 / 入库）——
+/* —— 文献搜索视图（检索 / 待取件 / 入库）——
    与综述工作面共用 .kbr-rv-tabs，只补采集自己的三块。窄侧栏下所有行都是单行 + 省略号。 */
 .kbr-acq { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .kbr-acq-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px 16px; }
