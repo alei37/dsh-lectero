@@ -120,7 +120,10 @@ assert.equal(internals.paperAddress('2020-yang-li-tengchong-3d-relocation'),
   'dsh-resource://lectero-paper/2020-yang-li-tengchong-3d-relocation');
 assert.equal(internals.parsePaperAddress(internals.paperAddress('a/b')), 'a/b');
 assert.equal(internals.scale, 150 / 72);
-assert.ok(internals.todayPick([{ id: 'a' }, { id: 'b' }]));
+// 今日推荐只推有正文的件：题录级（textPages=0）与 synthesis 卡不参与。
+assert.ok(internals.todayPick([{ id: 'a', textPages: 3 }, { id: 'b', textPages: 5 }]));
+assert.equal(internals.todayPick([{ id: 'a', textPages: 0 }, { id: 'b' }]), null,
+  'title-only papers must never be picked');
 assert.equal(internals.findWordsForText('你好', [{ text: '你' }, { text: '好' }, { text: 'x' }]).length, 2);
 // 清单/阅读器共享状态总线：翻页、已读、星标靠它跨 tab 同步。
 assert.equal(typeof internals.bus?.on, 'function', 'state bus must expose on()');

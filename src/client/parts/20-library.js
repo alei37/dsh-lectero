@@ -1565,6 +1565,7 @@ function LibraryPanel(props) {
     setOpenedId(kbrLastOpenedPaper);
     openPaper(paperId, page, paperTitle);
   };
+  // 今日推荐只推有正文的件：题录级（只有题名+摘要）读不了，不占这个位置。
   const showToday = nav.kind === 'smart' && nav.key === 'all' && !needle && tagFilter.length === 0 && pick && !loading;
   const searching = Boolean(needle);
 

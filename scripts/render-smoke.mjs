@@ -1180,6 +1180,26 @@ assert.ok(window.__download, 'export markdown should trigger a download');
 assert.ok(window.__download.text.includes('## 标注'), 'exported markdown should have an annotation section');
 assert.ok(window.__download.text.includes('同位素示踪'), 'exported markdown should carry the quoted text');
 assert.ok(window.__download.filename.endsWith('-annotations.md'), 'exported file name should end with .md');
+// --------------------------------------------------------- 今日推荐不推题录级件
+// 题录级 = 只有题名 + 摘要、没有 `_raw/text`：读不了正文，不该占今日推荐的位置。
+{
+  const NO_TEXT = [
+    { id: 't-only', title: '题录级件', type: 'article', textPages: 0, read: false, tags: ['abstract-only'] },
+    { id: 'full', title: '有正文的件', type: 'article', textPages: 12, read: false },
+  ];
+  const { todayPick } = window.__dshLecteroInternals;
+  const picked = todayPick(NO_TEXT, 0);
+  assert.equal(picked && picked.id, 'full', 'today pick must skip title-only papers');
+  assert.equal(todayPick(NO_TEXT.map((paper) => ({ ...paper, textPages: 1, read: true })), 0) !== null, true,
+    'all-read library still picks among readable papers');
+  assert.equal(todayPick([{ id: 'only', title: 'x', type: 'article', textPages: 0 }], 0), null,
+    'a library of title-only papers gets no pick at all');
+  assert.equal(todayPick([
+    { id: 'syn', title: 's', type: 'synthesis', textPages: 5 },
+    { id: 'full2', title: 'f', type: 'article', textPages: 3 },
+  ], 0).id, 'full2', 'synthesis cards never get picked');
+}
+
 // --------------------------------------------------------- workspace renders
 // 侧栏只剩一张入口卡：默认落在「清单」，四个视图都能横切过去。
 hostNodes.length = 0;

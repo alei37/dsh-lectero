@@ -2433,12 +2433,28 @@ function dayKey() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-/** 每天稳定的“今日一篇”；salt 用于“换一篇”。 */
+/**
+ * 题录级件：手上只有题名与摘要，没有 PDF 正文。
+ *
+ * 判据用 `_raw/text` 有没有页 —— 这是机器可核的（库维护侧的 C34 就是靠它盯着
+ * `abstract-only` 标签），不依赖 tags 里有没有写对。这类件读不了正文，不该出现在
+ * 「今日推荐」里。
+ */
+function isTitleOnly(paper) {
+  if (!paper) return true;
+  if (paper.type === 'synthesis' || paper.type === 'convention' || paper.type === 'index') return true;
+  return !(Number(paper.textPages) > 0);
+}
+
+/** 每天稳定的“今日一篇”；salt 用于“换一篇”。题录级件不参与。 */
 function todayPick(papers, salt) {
   if (!papers || papers.length === 0) return null;
+  // 优先在「未读且有正文」里挑；一篇都没有就退回「有正文」（全读完也不推题录级件）。
+  const readable = papers.filter((paper) => !isTitleOnly(paper));
+  if (readable.length === 0) return null;
   const seed = Array.from(dayKey()).reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + (Number(salt) || 0);
-  const unread = papers.filter((paper) => !paper.read);
-  const pool = unread.length > 0 ? unread : papers;
+  const unread = readable.filter((paper) => !paper.read);
+  const pool = unread.length > 0 ? unread : readable;
   return pool[Math.abs(seed) % pool.length];
 }
 
@@ -4140,6 +4156,7 @@ function LibraryPanel(props) {
     setOpenedId(kbrLastOpenedPaper);
     openPaper(paperId, page, paperTitle);
   };
+  // 今日推荐只推有正文的件：题录级（只有题名+摘要）读不了，不占这个位置。
   const showToday = nav.kind === 'smart' && nav.key === 'all' && !needle && tagFilter.length === 0 && pick && !loading;
   const searching = Boolean(needle);
 
