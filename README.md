@@ -94,10 +94,16 @@
 git clone https://github.com/alei37/dsh-lectero.git
 cd dsh-lectero
 npm run build
-dsh plugin --profile web add link "$PWD"
+dsh plugin --profile web add "link:$PWD"
 
 # 首次安装需重启 Host 以加载后端路由与工具
 dsh web --no-open
+```
+
+也可以直接装 GitHub Release 的预构建包（免 clone 与 build）：
+
+```bash
+dsh plugin --profile web add https://github.com/alei37/dsh-lectero/releases/latest/download/dsh-lectero.tgz
 ```
 
 安装完成后，刷新页面即可在 DSH 右侧栏看到「文献库」入口。
@@ -106,7 +112,7 @@ dsh web --no-open
 
 ```bash
 dsh plugin --profile web remove dsh-kb-reader
-dsh plugin --profile web add link "$PWD"
+dsh plugin --profile web add "link:$PWD"
 ```
 
 无需手动迁移数据：
