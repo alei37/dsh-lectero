@@ -1,6 +1,6 @@
 {
   "name": "dsh-lectero",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "license": "MIT",
   "description": "在 DSH 原生右侧栏里管理与精读本地文献库（PDF/文本/图页），支持 AI 带读、划词翻译、批注高亮与综述证据矩阵。",
   "type": "module",

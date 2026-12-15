@@ -9,7 +9,7 @@
     <a href="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml">
       <img src="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml/badge.svg" alt="CI" />
     </a>
-    <img src="https://img.shields.io/badge/version-0.5.1-blue" alt="Version 0.5.1" />
+    <img src="https://img.shields.io/badge/version-0.6.1-blue" alt="Version 0.6.1" />
     <img src="https://img.shields.io/badge/node-%3E%3D22.12-brightgreen" alt="Node >= 22.12" />
     <img src="https://img.shields.io/badge/dependencies-zero-teal" alt="Zero Runtime Dependencies" />
     <a href="./LICENSE">

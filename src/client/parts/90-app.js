@@ -324,7 +324,9 @@ function buildRegistration() {
           order: 42,
           locale: NS,
           label: () => t('settingsTitle'),
-          inject: { ...face },
+          // DSH 的 slot `inject` 必须是工厂函数：渲染时由 slots 调用，
+          // 传普通对象会在 `inject(...args)` 处抛错，原生设置页因此空白。
+          inject: () => ({ ...face }),
         }, SettingsPage)));
       } catch (error) { console.warn(`[${NS}] settings section register failed`, error); }
       try {
