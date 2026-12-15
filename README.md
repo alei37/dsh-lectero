@@ -9,7 +9,7 @@
     <a href="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml">
       <img src="https://github.com/alei37/dsh-lectero/actions/workflows/ci.yml/badge.svg" alt="CI" />
     </a>
-    <img src="https://img.shields.io/badge/version-0.6.1-blue" alt="Version 0.6.1" />
+    <img src="https://img.shields.io/badge/version-0.6.2-blue" alt="Version 0.6.2" />
     <img src="https://img.shields.io/badge/node-%3E%3D22.12-brightgreen" alt="Node >= 22.12" />
     <img src="https://img.shields.io/badge/dependencies-zero-teal" alt="Zero Runtime Dependencies" />
     <a href="./LICENSE">
@@ -43,7 +43,7 @@
 - **答案层可收起**：`type: synthesis` 的 AI 综述卡（答案层）默认不混进论文清单；可在「设置 → 文献列表」里显示/隐藏，不影响证据矩阵的 synthesis 引用。
 - **今日推荐只推能读的**：题录级件（只有题名与摘要、没有 `_raw/text` 正文）不参与「今日一篇」，全读完也只推有正文的文献。
 - **跨标签实时同步**：在阅读器内翻页、标已读或加星标，清单视图通过事件总线即时同步。
-- **设置集中管理**：清单右上角齿轮或工作台「设置」页可调阅读默认值（缩放 / 连续滚动 / 夜间 / 翻译目标）、列表默认值（排序 / 分组 / 每页条数 / 答案层），并查看 AI 模型诊断、清理带读缓存、从 Zotero 迁移；同一页也注册进 DSH 原生「设置 → 文献库设置」。
+- **设置集中管理**：清单右上角齿轮或工作台「设置」页可调阅读默认值（缩放 / 连续滚动 / 夜间 / 翻译目标）、列表默认值（排序 / 分组 / 每页条数 / 答案层），并查看 AI 模型诊断、清理带读缓存、从 Zotero 迁移。
 
 ### 2. 现代 PDF.js 原生精读体验
 

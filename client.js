@@ -11640,29 +11640,6 @@ function buildRegistration() {
         }, ReaderTitle)));
       } catch (error) { console.warn(`[${NS}] reader title register failed`, error); }
 
-      // —— 设置页 ——
-      // 同一份 SettingsPage 既挂在插件「文献库 → 设置」tab，也注册进 DSH
-      // 原生设置导航；从任一入口改的都是同一组本机偏好。
-      try {
-        disposers.push(ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: 'lectero.settings',
-          order: 42,
-          locale: NS,
-          label: () => t('settingsTitle'),
-          // DSH 的 slot `inject` 必须是工厂函数：渲染时由 slots 调用，
-          // 传普通对象会在 `inject(...args)` 处抛错，原生设置页因此空白。
-          inject: () => ({ ...face }),
-        }, SettingsPage)));
-      } catch (error) { console.warn(`[${NS}] settings section register failed`, error); }
-      try {
-        disposers.push(ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
-          name: 'settings.section.icon',
-          id: 'lectero.settings',
-          order: 42,
-        }, SettingsIcon)));
-      } catch (error) { console.warn(`[${NS}] settings icon register failed`, error); }
-
       return () => {
         for (const dispose of disposers.splice(0).reverse()) {
           try { dispose(); } catch { /* ignore */ }

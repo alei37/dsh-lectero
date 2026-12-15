@@ -77,16 +77,9 @@ assert.equal(guide[0].title(), '文献库', 'guide card should be named 文献�
 assert.equal(typeof guide[0].run, 'undefined', 'the only card must open the tab itself, not a sub-route');
 assert.equal(registrations.bodies.length, 2);
 assert.equal(registrations.titles.length, 2);
-assert.ok(registrations.seats.some(([seat]) => seat === 'settings.section'),
-  'plugin must register a native DSH settings section');
-assert.ok(registrations.seats.some(([seat]) => seat === 'settings.section.icon'),
-  'plugin must register the matching settings nav icon');
-const settingsSection = registrations.seats.find(([seat]) => seat === 'settings.section')[1];
-assert.equal(typeof settingsSection.options.inject, 'function',
-  'settings section inject must be a factory function (DSH calls inject(...args) at render)');
-const settingsFace = settingsSection.options.inject();
-assert.equal(typeof settingsFace.health, 'function', 'native settings face must expose health');
-assert.equal(typeof settingsFace.clearGuides, 'function', 'native settings face must expose clearGuides');
+assert.ok(!registrations.seats.some(([seat]) => seat === 'settings.section'
+  || seat === 'settings.section.icon'),
+  'settings live in the library workspace; do not duplicate them in DSH settings');
 assert.equal(JSON.stringify(registrations.bodies.map((body) => body.options.key)),
   JSON.stringify(['lectero.library', 'lectero.paper']));
 
