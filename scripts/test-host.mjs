@@ -79,8 +79,8 @@ function makeWebServer() {
   const routes = [];
   return {
     routes,
-    register({ kind, path: prefix, handler }) {
-      const route = { kind, path: prefix, handler };
+    register({ kind, path: prefix, handler, auth }) {
+      const route = { kind, path: prefix, handler, auth };
       routes.push(route);
       return () => { const i = routes.indexOf(route); if (i >= 0) routes.splice(i, 1); };
     },
@@ -234,6 +234,9 @@ async function main() {
   assert.equal(webServer.routes.length, 1);
   assert.equal(ROUTE_PREFIX, '/lectero/api', 'route prefix should be /lectero/api');
   assert.equal(webServer.routes[0].path, ROUTE_PREFIX);
+  assert.equal(webServer.routes[0].auth, 'required', 'routes must require a live DSH Peer');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.match(pkg.engines?.dsh || '', /0\.2\.3/, 'route admission requires engines.dsh >= 0.2.3');
 
   const base = ROUTE_PREFIX;
   // 词层几何：pdfinfo 报的 page 尺寸必须原样透传，写死 612 会算错占位比例。

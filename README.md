@@ -84,7 +84,7 @@
 
 ### 环境要求
 
-- 可用的 DSH（`dsh web`）
+- 可用的 DSH（`dsh web`）≥ 0.2.3；0.3.x 预发布需 ≥ 0.3.0-rc.1（HTTP 路由使用 `auth: "required"` 准入）
 - **Node.js ≥ 22.12.0**（零外部运行时依赖；Zotero 迁移使用内置 `node:sqlite`，建议 Node 22.13+）
 - 可选：`pdftotext`（Zotero 迁移时抽取检索全文，以及 v1 兜底词层）、`mutool`（仅 v1 兜底缩略图需要）
 

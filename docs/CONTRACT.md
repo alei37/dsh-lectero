@@ -13,6 +13,7 @@
   ```
 - `dsh.client`: `{platform:'web', immediately:true, inject:[...]}`；注入 `@deepseek-ai/dsh-client-locale`、`@deepseek-ai/dsh-client-ui-sidebar-right`、`@deepseek-ai/dsh-client-ui-conversation`、`@deepseek-ai/dsh-client-ui-session`。
 - Host 入口 `index.js`：`apply(ctx, config)`，`ctx.inject(['webServer'], ...)` 注册路由；`ctx.inject(['llm','agentDefaultModel'], ...)` 惰性构造 AI；可选注册 `tools`。
+- `/lectero/api` 的 `webServer.register({ kind: 'prefix', auth: 'required' })` 走 DSH 路由准入；`package.json` 的 `engines.dsh` 同步限制为 `>=0.2.3 <0.3.0 || >=0.3.0-rc.1 <0.4.0-0`，避免旧版忽略 `auth` 字段时裸奔。
 - Client 产物 `client.js` 由 `scripts/build-client.mjs` 从 `src/client/parts/*.js` 拼成单个 `window.__ModuleLoader__.load({id:'dsh-lectero',factory(require){...}})`；与 `dsh-flowchart` 同构，禁止 import/export 出现在 parts 中；`node --check` 必须通过。
 - 阅读器 v2 另带一个懒加载 chunk `client.pdf.js`（PDF.js 6.3.289，构建时从 `vendor/client.pdf.js` 复制到包根）。Host 的 `/plugins/<pkg>/<chunk>?rev=` 原生支持它。PDF.js 所需的 CMap 与 14 个标准字体数据放在 `assets/pdfjs/`，由本插件自己的只读路由 `/lectero/api/assets/pdfjs/<kind>/<file>` 提供（不依赖 DSH 构建期 assets 约定）。
 
